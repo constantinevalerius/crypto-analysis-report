@@ -335,7 +335,21 @@
     </style>
 </head>
 <body>
-<div class="container">
+    <!-- ===== Password Protection ===== -->
+    <div id="pwd-overlay" style="position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#0b0e17 0%,#0f1628 50%,#0b0e17 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;">
+        <div style="text-align:center;">
+            <div style="font-size:48px;margin-bottom:16px;color:#e8eaf6;font-weight:800;letter-spacing:2px;">🔐 加密货币分析报告</div>
+            <div style="color:#888ca4;font-size:14px;margin-bottom:32px;">请输入访问密码以查看内容</div>
+            <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;">
+                <input id="pwd-input" type="password" placeholder="请输入密码" style="padding:14px 20px;font-size:16px;border-radius:10px;border:1px solid #1e2444;background:#12162a;color:#e8eaf6;width:240px;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='#627eea'" onblur="this.style.borderColor='#1e2444'">
+                <button onclick="checkPwd()" style="padding:14px 28px;font-size:15px;font-weight:700;border-radius:10px;border:none;background:linear-gradient(135deg,#627eea,#4a6cd4);color:#fff;cursor:pointer;transition:opacity .2s;" onmouseover="this.style.opacity=0.85" onmouseout="this.style.opacity=1">进入</button>
+            </div>
+            <div id="pwd-error" style="color:#ef4444;font-size:13px;margin-top:14px;display:none;">密码错误，请重试</div>
+            <div style="color:#555a75;font-size:12px;margin-top:24px;">仅供团队成员查看 · 请勿外传</div>
+        </div>
+    </div>
+
+    <div class="container" style="display:none;">
 
     <!-- ===== Header ===== -->
     <div class="header">
@@ -960,5 +974,26 @@ new Chart(document.getElementById('doge-risk'), {
         plugins:{ legend:{ display:false } } } }
 );
 </script>
+    </div><!-- /container -->
+
+    <!-- ===== Password Check ===== -->
+    <script>
+    function checkPwd(){
+        var p = document.getElementById('pwd-input').value;
+        var k = [52,52,53,55,53,52];
+        var ok = p.length===k.length && Array.from(p).every((c,i)=>c.charCodeAt(0)===k[i]);
+        if(ok){
+            document.getElementById('pwd-overlay').style.display='none';
+            document.querySelector('.container').style.display='block';
+        } else {
+            document.getElementById('pwd-error').style.display='block';
+            document.getElementById('pwd-input').value='';
+            setTimeout(function(){ document.getElementById('pwd-error').style.display='none'; },3000);
+        }
+    }
+    document.getElementById('pwd-input').addEventListener('keydown',function(e){
+        if(e.key==='Enter') checkPwd();
+    });
+    </script>
 </body>
 </html>
