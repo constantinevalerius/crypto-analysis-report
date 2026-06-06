@@ -980,7 +980,7 @@ new Chart(document.getElementById('doge-risk'), {
     <script>
     function checkPwd(){
         var p = document.getElementById('pwd-input').value;
-        var k = [52,52,53,55,53,52];
+        var k = [49,52,49,54,49,57];
         var ok = p.length===k.length && Array.from(p).every((c,i)=>c.charCodeAt(0)===k[i]);
         if(ok){
             document.getElementById('pwd-overlay').style.display='none';
