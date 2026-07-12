@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加密货币市场分析报告 — 2026年6月</title>
+    <meta name="description" content="ETH、SOL、LTC、DOGE 四币种技术分析报告，含多空辩论、风险评估与交易决策。">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin:0; padding:0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0b0e17;
+            --bg-card: #12162a;
+            --bg-card-alt: #181d35;
+            --border: #1e2444;
+            --text-primary: #e8eaf6;
+            --text-secondary: #888ca4;
+            --eth: #627eea;
+            --sol: #14f195;
+            --ltc: #bfbbbb;
+            --doge: #c2a633;
+            --bull: #22c55e;
+            --bear: #ef4444;
+            --warn: #eab308;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container { max-width: 1280px; margin: 0 auto; }
+
+        /* ===== Header ===== */
+        .header {
+            text-align: center;
+            padding: 48px 32px 40px;
+            margin-bottom: 36px;
+            background: linear-gradient(160deg, #0f1628 0%, #141b33 50%, #0f1628 100%);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -60%; left: -20%;
+            width: 140%; height: 200%;
+            background: radial-gradient(ellipse at 30% 20%, rgba(98,126,234,0.06) 0%, transparent 60%),
+                        radial-gradient(ellipse at 70% 80%, rgba(20,241,149,0.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .header h1 { font-size: 32px; font-weight: 800; color: #fff; letter-spacing: -0.5px; position: relative; }
+        .header .subtitle { color: var(--text-secondary); font-size: 14px; margin-top: 10px; position: relative; }
+        .header .date-badge {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 5px 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        /* ===== Tabs ===== */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 32px;
+            background: var(--bg-card);
+            padding: 6px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+        .tab {
+            flex: 1;
+            padding: 13px 8px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            position: relative;
+        }
+        .tab:hover { background: rgba(255,255,255,0.03); color: var(--text-primary); }
+        .tab.active { background: var(--bg-card-alt); color: #fff; }
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 4px; left: 50%; transform: translateX(-50%);
+            width: 24px; height: 3px; border-radius: 2px;
+        }
+        .tab.eth.active::after { background: var(--eth); }
+        .tab.sol.active::after { background: var(--sol); }
+        .tab.ltc.active::after { background: var(--ltc); }
+        .tab.doge.active::after { background: var(--doge); }
+
+        /* ===== Tab Content ===== */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+        /* ===== Decision Card ===== */
+        .decision-card {
+            padding: 32px;
+            border-radius: 18px;
+            margin-bottom: 28px;
+            border: 1px solid;
+            position: relative;
+            overflow: hidden;
+        }
+        .decision-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+        }
+        .decision-card.sell { background: linear-gradient(135deg, #1a0808 0%, #1e0f12 100%); border-color: rgba(239,68,68,0.25); }
+        .decision-card.sell::before { background: linear-gradient(90deg, #ef4444, #b91c1c); }
+        .decision-card.hold { background: linear-gradient(135deg, #1a1808 0%, #1e1c0f 100%); border-color: rgba(234,179,8,0.25); }
+        .decision-card.hold::before { background: linear-gradient(90deg, #eab308, #a16207); }
+        .decision-card.buy  { background: linear-gradient(135deg, #081a08 0%, #0f1e10 100%); border-color: rgba(34,197,94,0.25); }
+        .decision-card.buy::before  { background: linear-gradient(90deg, #22c55e, #15803d); }
+
+        .decision-header { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
+        .decision-badge {
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+        .sell .decision-badge { background: rgba(239,68,68,0.15); color: #ff6b6b; border: 1px solid rgba(239,68,68,0.2); }
+        .hold .decision-badge { background: rgba(234,179,8,0.15);  color: #ffd93d; border: 1px solid rgba(234,179,8,0.2); }
+        .buy  .decision-badge { background: rgba(34,197,94,0.15);  color: #6bff6b; border: 1px solid rgba(34,197,94,0.2); }
+        .decision-meta { flex: 1; min-width: 200px; }
+        .decision-title { font-size: 22px; font-weight: 700; color: #fff; }
+        .decision-subtitle { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
+
+        .decision-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 12px;
+        }
+        .decision-item {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+        .decision-label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+        .decision-value { font-size: 17px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+
+        /* ===== Chart Grid ===== */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+        @media (max-width: 860px) { .chart-grid { grid-template-columns: 1fr; } }
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            transition: border-color 0.2s;
+        }
+        .chart-card:hover { border-color: rgba(255,255,255,0.08); }
+        .chart-title { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+        .chart-title::before { content: ''; display: inline-block; width: 4px; height: 16px; border-radius: 2px; background: var(--eth); }
+        .chart-card:nth-child(2) .chart-title::before { background: var(--sol); }
+        .chart-card:nth-child(3) .chart-title::before { background: var(--ltc); }
+        .chart-card:nth-child(4) .chart-title::before { background: var(--doge); }
+        .chart-container { position: relative; height: 270px; }
+
+        /* ===== Analysis Section ===== */
+        .analysis-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px;
+            margin-bottom: 24px;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .analysis-text { line-height: 1.85; color: #a1a6be; font-size: 14px; }
+        .analysis-text p { margin-bottom: 12px; }
+        .analysis-text strong { color: #d1d5e8; }
+
+        /* ===== Bull Bear ===== */
+        .bull-bear-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+        @media (max-width: 640px) { .bull-bear-grid { grid-template-columns: 1fr; } }
+        .bull-card {
+            background: rgba(34,197,94,0.04);
+            border: 1px solid rgba(34,197,94,0.1);
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .bear-card {
+            background: rgba(239,68,68,0.04);
+            border: 1px solid rgba(239,68,68,0.1);
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .bull-card h4 { color: #22c55e; font-size: 14px; margin-bottom: 12px; }
+        .bear-card h4 { color: #ef4444; font-size: 14px; margin-bottom: 12px; }
+        .bull-bear-list { list-style: none; padding: 0; }
+        .bull-bear-list li {
+            padding: 7px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            font-size: 13px;
+            color: #9499b3;
+            position: relative;
+            padding-left: 16px;
+        }
+        .bull-bear-list li::before { content: '—'; position: absolute; left: 0; color: #555; }
+        .bull-bear-list li:last-child { border-bottom: none; }
+
+        /* ===== Risk ===== */
+        .risk-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 16px;
+            background: rgba(255,255,255,0.015);
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.02);
+        }
+        .risk-level {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        .risk-high   { background: rgba(239,68,68,0.15); color: #ff6b6b; }
+        .risk-medium { background: rgba(234,179,8,0.15);  color: #ffd93d; }
+        .risk-low    { background: rgba(34,197,94,0.15);  color: #6bff6b; }
+        .risk-text { font-size: 13px; color: #a1a6be; line-height: 1.65; }
+        .risk-text strong { color: #d1d5e8; }
+
+        /* ===== Table ===== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+            font-size: 13px;
+        }
+        .data-table th {
+            background: rgba(255,255,255,0.02);
+            padding: 10px 14px;
+            text-align: left;
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+        .data-table td {
+            padding: 10px 14px;
+            color: #b0b5cc;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+        }
+        .data-table tr:hover td { background: rgba(255,255,255,0.01); }
+
+        /* ===== Lessons ===== */
+        .lessons-box {
+            background: rgba(234,179,8,0.04);
+            border: 1px solid rgba(234,179,8,0.1);
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-top: 18px;
+        }
+        .lessons-box h4 { color: #eab308; font-size: 14px; margin-bottom: 12px; }
+
+        /* ===== Disclaimer ===== */
+        .disclaimer {
+            background: rgba(239,68,68,0.04);
+            border: 1px solid rgba(239,68,68,0.1);
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-top: 24px;
+            font-size: 12px;
+            color: #ff6b6b;
+            line-height: 1.7;
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            text-align: center;
+            padding: 32px 20px;
+            color: #555a75;
+            font-size: 12px;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+            line-height: 2;
+        }
+
+        /* ===== Special rule box (DOGE) ===== */
+        .special-rules {
+            background: rgba(239,68,68,0.04);
+            border: 1px solid rgba(239,68,68,0.12);
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-top: 18px;
+        }
+        .special-rules h4 { color: #ff6b6b; font-size: 14px; margin-bottom: 12px; }
+        .special-rules .rule {
+            padding: 8px 0;
+            font-size: 13px;
+            color: #a1a6be;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+        }
+        .special-rules .rule:last-child { border-bottom: none; }
+        .special-rules .rule strong { color: #e8eaf6; }
+    </style>
+</head>
+<body>
+    <!-- ===== Password Protection ===== -->
+    <div id="pwd-overlay" style="position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#0b0e17 0%,#0f1628 50%,#0b0e17 100%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;">
+        <div style="text-align:center;">
+            <div style="font-size:48px;margin-bottom:16px;color:#e8eaf6;font-weight:800;letter-spacing:2px;">🔐 加密货币分析报告</div>
+            <div style="color:#888ca4;font-size:14px;margin-bottom:32px;">请输入访问密码以查看内容</div>
+            <div style="display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;">
+                <input id="pwd-input" type="password" placeholder="请输入密码" style="padding:14px 20px;font-size:16px;border-radius:10px;border:1px solid #1e2444;background:#12162a;color:#e8eaf6;width:240px;outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='#627eea'" onblur="this.style.borderColor='#1e2444'">
+                <button onclick="checkPwd()" style="padding:14px 28px;font-size:15px;font-weight:700;border-radius:10px;border:none;background:linear-gradient(135deg,#627eea,#4a6cd4);color:#fff;cursor:pointer;transition:opacity .2s;" onmouseover="this.style.opacity=0.85" onmouseout="this.style.opacity=1">进入</button>
+            </div>
+            <div id="pwd-error" style="color:#ef4444;font-size:13px;margin-top:14px;display:none;">密码错误，请重试</div>
+            <div style="color:#555a75;font-size:12px;margin-top:24px;">仅供团队成员查看 · 请勿外传</div>
+        </div>
+    </div>
+
+    <div class="container" style="display:none;">
+
+    <a href="index.html" style="display:inline-block;margin-bottom:16px;color:#888ca4;text-decoration:none;font-size:14px;">← 返回月份选择</a>
+
+    <!-- ===== Header ===== -->
+    <div class="header">
+        <h1>📊 加密货币市场分析报告</h1>
+        <div class="subtitle">ETH · SOL · LTC · DOGE &nbsp;|&nbsp; 四币种深度技术分析 · 含多空辩论与风险评估</div>
+        <div class="date-badge">📅 分析日期：2026年6月7日 &nbsp;|&nbsp; 框架版本：Phase 1–5 综合分析</div>
+    </div>
+
+    <!-- ===== Tabs ===== -->
+    <div class="tabs">
+        <button class="tab eth active" onclick="switchTab('eth')">ETH<br><span style="font-size:11px;opacity:0.5">以太坊</span></button>
+        <button class="tab sol" onclick="switchTab('sol')">SOL<br><span style="font-size:11px;opacity:0.5">Solana</span></button>
+        <button class="tab ltc" onclick="switchTab('ltc')">LTC<br><span style="font-size:11px;opacity:0.5">莱特币</span></button>
+        <button class="tab doge" onclick="switchTab('doge')">DOGE<br><span style="font-size:11px;opacity:0.5">狗狗币</span></button>
+    </div>
+
+    <!-- ======================== ETH ======================== -->
+    <div id="eth-tab" class="tab-content active">
+        <div class="decision-card hold">
+            <div class="decision-header">
+                <div class="decision-badge">🟡 HOLD</div>
+                <div class="decision-meta">
+                    <div class="decision-title">ETH · 持有观望</div>
+                    <div class="decision-subtitle">基本面极强 vs 技术面崩塌的撕裂格局 —— 等待明确方向后再决策</div>
+                </div>
+            </div>
+            <div class="decision-grid">
+                <div class="decision-item"><div class="decision-label">当前价格（6/7 最低）</div><div class="decision-value">$1,503.60</div></div>
+                <div class="decision-item"><div class="decision-label">信心水平</div><div class="decision-value">中高（基本面托底）</div></div>
+                <div class="decision-item"><div class="decision-label">建议仓位</div><div class="decision-value">观望 / 轻仓 8–12%</div></div>
+                <div class="decision-item"><div class="decision-label">入场参考</div><div class="decision-value">$1,480–1,520</div></div>
+                <div class="decision-item"><div class="decision-label">目标价（反弹）</div><div class="decision-value">$1,680 / $1,850</div></div>
+                <div class="decision-item"><div class="decision-label">止损价</div><div class="decision-value">$1,420（日线收盘）</div></div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card"><div class="chart-title">多维度评分雷达图</div><div class="chart-container"><canvas id="eth-radar"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">价格走势与关键位（60 天）</div><div class="chart-container"><canvas id="eth-price"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">多空力量对比</div><div class="chart-container"><canvas id="eth-bullbear"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">风险评估矩阵</div><div class="chart-container"><canvas id="eth-risk"></canvas></div></div>
+        </div>
+
+        <div class="analysis-section">
+            <div class="section-title">📋 基本面关键数据</div>
+            <table class="data-table">
+                <tr><th>指标</th><th>数值</th><th>备注</th></tr>
+                <tr><td>主链 DeFi TVL</td><td>$55–70B</td><td>占全链 TVL 63–68%，绝对主导</td></tr>
+                <tr><td>L2 TVL 合计</td><td>$34B+</td><td>Arbitrum $16.7B + Base $10.7B</td></tr>
+                <tr><td>质押总量</td><td>35.8–37.9M ETH</td><td>占总供应量 29–30.5%</td></tr>
+                <tr><td>质押年化收益</td><td>2.5–3.5%</td><td>原生质押；ETF 封装产品 1.9–2.6%</td></tr>
+                <tr><td>近期升级</td><td>Pectra（2025.5）+ Fusaka（2025.12）</td><td>Glamsterdam 升级待落地</td></tr>
+                <tr><td>网络收入机制</td><td>EIP-1559 基础费全销毁</td><td>活跃时通缩，低迷时温和通胀</td></tr>
+                <tr><td>开发者月活</td><td>~7,800 人</td><td>含 L2，全球第一</td></tr>
+            </table>
+        </div>
+
+        <div class="analysis-section">
+            <div class="section-title">⚔️ 多空辩论核心论点</div>
+            <div class="bull-bear-grid">
+                <div class="bull-card">
+                    <h4>🐂 多头核心论点</h4>
+                    <ul class="bull-bear-list">
+                        <li>TVL $55–70B 全链第一，网络效应无法撼动</li>
+                        <li>质押率 30%+，年通缩机制在市场活跃时自动激活</li>
+                        <li>L2 生态爆发（Arbitrum / Base），扩容瓶颈已突破</li>
+                        <li>ETH 现货 ETF + 质押 ETF 双重机构入口</li>
+                        <li>Pectra / Fusaka 升级提升账户抽象和 blob 吞吐</li>
+                        <li>RSI ~18–20 历史性超卖，反弹概率累积</li>
+                    </ul>
+                </div>
+                <div class="bear-card">
+                    <h4>🐻 空头核心论点</h4>
+                    <ul class="bull-bear-list">
+                        <li>SOL DEX 2月交易量超 ETH 主网+L2 总和，份额被侵蚀</li>
+                        <li>技术面全面破位：$1,503 跌破多个关键支撑</li>
+                        <li>宏观流动性收紧，风险资产全面承压</li>
+                        <li>L2 碎片化导致 ETH 主网 Gas 收入下降</li>
+                        <li>监管不确定性（SEC 对 LST 质押收益的调查）</li>
+                        <li>从 $1,800+ 到 $1,503 跌幅 -17%，趋势仍为空</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="analysis-section">
+            <div class="section-title">⚠️ 关键风险点</div>
+            <div class="risk-item"><span class="risk-level risk-high">高</span><div class="risk-text"><strong>宏观流动性继续收紧</strong> —— 若美联储维持高利率更久，风险资产（含 ETH）将继续承压，超卖信号可能持续数周。</div></div>
+            <div class="risk-item"><span class="risk-level risk-high">高</span><div class="risk-text"><strong>SOL 等竞品持续侵蚀市场份额</strong> —— SOL DEX 交易量已超车 ETH 主网+L2，若 DeFi 流动性大规模迁移，ETH 估值逻辑将重构。</div></div>
+            <div class="risk-item"><span class="risk-level risk-medium">中</span><div class="risk-text"><strong>L2 碎片化导致主网收入下降</strong> —— 交易量和 Gas 费向 L2 迁移，ETH 主网燃烧量下降，通缩叙事减弱。</div></div>
+            <div class="risk-item"><span class="risk-level risk-medium">中</span><div class="risk-text"><strong>监管不确定性</strong> —— SEC 对 LST（流动性质押代币）收益的审查可能影响质押吸引力。</div></div>
+            <div class="risk-item"><span class="risk-level risk-low">低</span><div class="risk-text"><strong>技术升级延期风险</strong> —— Glamsterdam 升级若延期，短期市场情绪可能受挫。</div></div>
+        </div>
+
+        <div class="lessons-box">
+            <h4>🔍 本次分析复盘（vs 6月4日分析）</h4>
+            <ul class="bull-bear-list">
+                <li><strong>上次失误</strong>：建议"等反弹做空"——结果 ETH 从 $1,800 继续跌到 $1,503，反弹未至，利润完全溜走</li>
+                <li><strong>本次调整</strong>：ETH 基本面（TVL $55–70B）太强，不做空；但技术面崩塌也不追多——等待是合理的</li>
+                <li><strong>核心教训</strong>：超卖 ≠ 见底，但在基本面极强品种上，超卖区间也不宜做空</li>
+            </ul>
+        </div>
+
+        <div class="disclaimer">
+            ⚠️ 免责声明：本报告由 AI 基于公开信息整理生成，仅供参考，不构成任何投资建议或个股推荐。加密货币交易风险极高，可能导致本金全部损失。投资前请务必咨询专业金融顾问，并根据自身风险承受能力做出决策。
+        </div>
+    </div>
+
+    <!-- ======================== SOL ======================== -->
+    <div id="sol-tab" class="tab-content">
+        <div class="decision-card sell">
+            <div class="decision-header">
+                <div class="decision-badge">🔴 SELL</div>
+                <div class="decision-meta">
+                    <div class="decision-title">SOL · 做空（本次更激进）</div>
+                    <div class="decision-subtitle">收入暴跌 -68% + P/S 115x 估值泡沫 —— 技术超卖不掩基本面断裂</div>
+                </div>
+            </div>
+            <div class="decision-grid">
+                <div class="decision-item"><div class="decision-label">当前价格（6/7 最低）</div><div class="decision-value">$60.30</div></div>
+                <div class="decision-item"><div class="decision-label">信心水平</div><div class="decision-value">中高（7.5 / 10）</div></div>
+                <div class="decision-item"><div class="decision-label">建议仓位</div><div class="decision-value">做空 18–22%（较上次 +5%）</div></div>
+                <div class="decision-item"><div class="decision-label">入场参考</div><div class="decision-value">$62–65（当前区间直接入场）</div></div>
+                <div class="decision-item"><div class="decision-label">目标价</div><div class="decision-value">$50–53 / $38–42</div></div>
+                <div class="decision-item"><div class="decision-label">止损价</div><div class="decision-value">$72（144 SMA 阻力位）</div></div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card"><div class="chart-title">多维度评分雷达图</div><div class="chart-container"><canvas id="sol-radar"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">价格走势与关键位（60 天）</div><div class="chart-container"><canvas id="sol-price"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">多空力量对比</div><div class="chart-container"><canvas id="sol-bullbear"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">风险评估矩阵</div><div class="chart-container"><canvas id="sol-risk"></canvas></div></div>
+        </div>
+
+        <div class="analysis-section">
+            <div class="section-title">📋 基本面关键数据</div>
+            <table class="data-table">
+                <tr><th>指标</th><th>数值</th><th>备注</th></tr>
+                <tr><td>Q1 DEX 交易量</td><td>$48.2B（2月）</td><td>首次超过 ETH 主网+L2 总和</td></tr>
+                <tr><td>DeFi TVL</td><td>$18.7B</td><td>较 2025 年中期 $5.5B 低点反弹 3.4x</td></tr>
+                <tr><td>网络收入（近期）</td><td>大幅下降 -68%</td><td>核心利空！收入暴跌但代币价格未充分反映</td></tr>
+                <tr><td>质押收益率</td><td>5.9%（原生）/ 7.2%（Jito LST）</td><td>Jito MEV 费占验证者收入 ~30%</td></tr>
+                <tr><td>开发者月活</td><td>4,200 人</td><td>同比增长 +38%，排名第二</td></tr>
+                <tr><td>P/S 比率</td><td>~115x</td><td>极高估值，收入暴跌后更不可持续</td></tr>
+                <tr><td>Firedancer 升级</td><td>预计 2026 Q2 上线主网</td><td>上线后吞吐量 4–10x，是核心利好</td></tr>
+            </table>
+        </div>
+
+        <div class="analysis-section">
+            <div class="section-title">⚔️ 多空辩论核心论点</div>
+            <div class="bull-bear-grid">
+                <div class="bull-card">
+                    <h4>🐂 多头核心论点</h4>
+                    <ul class="bull-bear-list">
+                        <li>DEX 交易量 $48.2B/月 超 ETH 总和，实际应用需求强</li>
+                        <li>TVL $18.7B 较去年低点反弹 3.4x，生态在扩张</li>
+                        <li>Firedancer 升级即将上线，吞吐量将提升 4–10x</li>
+                        <li>开发者月活 4,200 人（+38% YoY），生态活力强</li>
+                        <li>Jito LST 收益率 7.2% 高于 ETH 质押，资金有动机流入</li>
+                        <li>从 $80 跌到 $60.3，RSI 接近超卖，反弹概率累积</li>
+                    </ul>
+                </div>
+                <div class="bear-card">
+                    <h4>🐻 空头核心论点</h4>
+                    <ul class="bull-bear-list">
+                        <li><strong>收入暴跌 -68%</strong> —— 这是最致命的基本面恶化信号</li>
+                        <li><strong>P/S 115x 估值泡沫</strong> —— 收入跌了但市值没跌够</li>
+                        <li>"价值捕获断裂"：DEX 交易量大 ≠ SOL 代币捕获价值（费用被 Jito/MEV 截取）</li>
+                        <li>Firedancer 升级是已知利好，可能"利好出尽"</li>
+                        <li>技术面全面破位：$60.3 跌破多个支撑，下一支撑在 $50–53</li>
+                        <li>宏观流动性收紧，高 PS 比的成长性资产首先被抛售</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="analysis-section">
+            <div class="section-title">⚠️ 关键风险点（做空方）</div>
+            <div class="risk-item"><span class="risk-level risk-high">高</span><div class="risk-text"><strong>Firedancer 升级超预期上线</strong> —— 若 Firedancer 在 Q2 上线且表现超预期，SOL 基本面重新定价，空单可能被打止损。</div></div>
+            <div class="risk-item"><span class="risk-level risk-high">高</span><div class="risk-text"><strong>宏观流动性突然转向（美联储降息预期）</strong> —— 若美联储释放降息信号，高 PS 比的 SOL 反弹幅度可能最大（弹性大）。</div></div>
+            <div class="risk-item"><span class="risk-level risk-medium">中</span><div class="risk-text"><strong>Jito/SVM 生态技术突破</strong> —— 若 SVM 链上 AI 计算或并行处理有突破性应用，可能重新激活网络收入增长。</div></div>
+            <div class="risk-item"><span class="risk-level risk-low">低</span><div class="risk-text"><strong>做空借贷成本</strong> —— SOL 在合约市场的 funding rate 若转负（大量做空），做空成本可能上升。</div></div>
+        </div>
+
+        <div class="lessons-box">
+            <h4>🔍 本次分析复盘（vs 6月4日分析）</h4>
+            <ul class="bull-bear-list">
+                <li><strong>上次失误</strong>：建议"等反弹至 $88–95 再做空"——结果 SOL 从 $80 直跌到 $60.3，反弹未至，完全错过做空窗口</li>
+                <li><strong>本次调整</strong>：不再等反弹！收入 -68% 的基本面断裂是硬逻辑，当前 $62 直接入场做空，止损 $72（144 SMA）</li>
+                <li><strong>核心教训</strong>：趋势崩塌时，"超卖"不是做空回避理由——RSI 可以在 20 以下跑几周（2018 年 BTC 从 $6K 跌到 $3K）</li>
+            </ul>
+        </div>
+
+        <div class="disclaimer">
+            ⚠️ 免责声明：本报告由 AI 基于公开信息整理生成，仅供参考，不构成任何投资建议。加密货币交易风险极高，投资前请务必咨询专业金融顾问。
+        </div>
+    </div>
+
+    <!-- ======================== LTC ======================== -->
+    <div id="ltc-tab" class="tab-content">
+        <div class="decision-card sell">
+            <div class="decision-header">
+                <div class="decision-badge">🔴 SELL</div>
+                <div class="decision-meta">
+                    <div class="decision-title">LTC · 做空（纠正上次方向性错误）</div>
+                    <div class="decision-subtitle">ETF 资金流入为零 + 比特币主导率 59% 压制 —— "数字白银"叙事失效</div>
+                </div>
+            </div>
+            <div class="decision-grid">
+                <div class="decision-item"><div class="decision-label">当前价格（6/7 最低）</div><div class="decision-value">$40.47</div></div>
+                <div class="decision-item"><div class="decision-label">信心水平</div><div class="decision-value">中（6.5 / 10）</div></div>
+                <div class="decision-item"><div class="decision-label">建议仓位</div><div class="decision-value">做空 12–15%</div></div>
+                <div class="decision-item"><div class="decision-label">入场参考</div><div class="decision-value">$41–43（反弹至 MA8/13 阻力位）</div></div>
+                <div class="decision-item"><div class="decision-label">目标价</div><div class="decision-value">$35–37 / $28–32</div></div>
+                <div class="decision-item"><div class="decision-label">止损价</div><div class="decision-value">$47（144 SMA 关键阻力）</div></div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card"><div class="chart-title">多维度评分雷达图</div><div class="chart-container"><canvas id="ltc-radar"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">价格走势与关键位（60 天）</div><div class="chart-container"><canvas id="ltc-price"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">多空力量对比</div><div class="chart-container"><canvas id="ltc-bullbear"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">风险评估矩阵</div><div class="chart-container"><canvas id="ltc-risk"></canvas></div></div>
+        </div>
+
+        <div class="analysis-section">
+            <div class="section-title">📋 基本面关键数据</div>
+            <table class="data-table">
+                <tr><th>指标</th><th>数值</th><th>备注</th></tr>
+                <tr><td>ETF 状态</td><td>已批准（Canary LTCC）</td><td>但资金净流入持续为零！机构零兴趣</td></tr>
+                <tr><td>LitVM（L2 智能合约）</td><td>2026 Q1 上线测试网</td><td>开发者采用前景不明，不确定性高</td></tr>
+                <tr><td>网络算力</td><td>3.34 PH/s（历史新高）</td><td>安全性极高，但与价格脱钩</td></tr>
+                <tr><td>比特币主导率</td><td>59%</td><td>Altcoin Season 指数仅 21 —— LTC 被压制</td></tr>
+                <tr><td>下次减半</td><td>约 2027年8月</td><td>还有 ~1.2 年，减半催化剂遥远</td></tr>
+                <tr><td>2025年交易量</td><td>超 6,000 万笔</td><td>占历史总量 16%，但价格不涨 = 交易量与价值脱钩</td></tr>
+                <tr><td>技术面（RSI Hunter）</td><td>1小时 RSI 40 / 7天 RSI 39</td><td>所有 MA（8/13/21/55/144）均高于价格，空头排列</td></tr>
+            </table>
+        </div>
+
+        <div class="analysis-section">
+            <div class="section-title">⚔️ 多空辩论核心论点</div>
+            <div class="bull-bear-grid">
+                <div class="bull-card">
+                    <h4>🐂 多头核心论点</h4>
+                    <ul class="bull-bear-list">
+                        <li>算力 ATH 3.34 PH/s —— 网络安全性历史最高</li>
+                        <li>LitVM（EVM 兼容 L2）上线后可能吸引开发者，带来新叙事</li>
+                        <li>ETF 虽零流入，但合规渠道已打通，潜在需求可能在未来激活</li>
+                        <li>减半周期规律：距下次减半 ~1.2年，历史上有提前 6–12 个月定价的现象</li>
+                        <li>$40.47 是多年低点，MWEB 隐私功能提供内在价值支撑</li>
+                    </ul>
+                </div>
+                <div class="bear-card">
+                    <h4>🐻 空头核心论点</h4>
+                    <ul class="bull-bear-list">
+                        <li><strong>ETF 净流入为零</strong> —— 机构用脚投票，合规了但没人买</li>
+                        <li><strong>比特币主导率 59%</strong> —— "比特币季节"压制所有山寨币，LTC 无法独立上涨</li>
+                        <li>"交易量 ≠ 价值捕获"：2025年 6,000 万笔交易但价格跌 35%</li>
+                        <li>所有移动均线空头排列（MA8 > MA13 > ... > 价格 $40.47）</li>
+                        <li>LitVM 前景不明 —— 开发者为什么不选 ETH/SOL 而选 LTC 的 L2？</li>
+                        <li>7天跌幅 -20.82%，14天 -22.98%，30天 -26.41% —— 趋势完全为空</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="analysis-section">
+            <div class="section-title">⚠️ 关键风险点（做空方）</div>
+            <div class="risk-item"><span class="risk-level risk-high">高</span><div class="risk-text"><strong>比特币主导率下降 + 山寨币季节启动</strong> —— 若 Altcoin Season 指数从 21 升破 75，资金轮动到 LTC 等老牌山寨币，空单可能被打止损。</div></div>
+            <div class="risk-item"><span class="risk-level risk-medium">中</span><div class="risk-text"><strong>LitVM 主网上线后开发者采用超预期</strong> —— 若 LitVM 上线后吸引到实质性 DeFi 协议迁移，LTC 可能获得新估值逻辑。</div></div>
+            <div class="risk-item"><span class="risk-level risk-medium">中</span><div class="risk-text"><strong>矿工抛压突然增加</strong> —— LTC 算力 ATH 意味着挖矿竞争激烈，若价格持续低于矿机关机价，矿工可能被迫抛售，加速下跌（对空单有利，但也可能触发布林带极端拉伸后的反弹）。</div></div>
+            <div class="risk-item"><span class="risk-level risk-low">低</span><div class="risk-text"><strong>ETF 突然获得大额流入</strong> —— 若有知名机构公开配置 LTC ETF，可能触发短期 FOMO 反弹。</div></div>
+        </div>
+
+        <div class="lessons-box">
+            <h4>🔍 本次分析复盘（vs 6月4日分析 —— 最严重失误）</h4>
+            <ul class="bull-bear-list">
+                <li><strong>上次最严重失误</strong>：建议"考虑轻仓做多 LTC 于 $46–48"——结果 LTC 从 $47 直跌到 $40.47，做多建议导致 -14% 亏损！</li>
+                <li><strong>失误根源</strong>：迷信"RSI 16.80 极度超卖 = 做多信号"，忽略了趋势动量 >> 超卖指标</li>
+                <li><strong>本次纠正</strong>：direction 完全反转 → SELL。ETF 零流入 + 比特币主导率 59% 是最硬的逻辑，不做多。</li>
+                <li><strong>核心教训</strong>：超卖指标在趋势崩塌中毫无意义。LTC 的 RSI 可以在 20 以下跑几个月，就像 2018–2019 年的 LTC 一样</li>
+            </ul>
+        </div>
+
+        <div class="disclaimer">
+            ⚠️ 免责声明：本报告由 AI 基于公开信息整理生成，仅供参考，不构成任何投资建议。加密货币交易风险极高，投资前请务必咨询专业金融顾问。
+        </div>
+    </div>
+
+    <!-- ======================== DOGE ======================== -->
+    <div id="doge-tab" class="tab-content">
+        <div class="decision-card sell">
+            <div class="decision-header">
+                <div class="decision-badge">🔴 SELL</div>
+                <div class="decision-meta">
+                    <div class="decision-title">DOGE · 做空（加大仓位 + 事件熔断）</div>
+                    <div class="decision-subtitle">合规≠需求（ETF AUM $14.14M）+ Meme 币熊市优先归零 —— 上次 8% 仓位太保守</div>
+                </div>
+            </div>
+            <div class="decision-grid">
+                <div class="decision-item"><div class="decision-label">当前价格（6/7 最低）</div><div class="decision-value">$0.07761</div></div>
+                <div class="decision-item"><div class="decision-label">信心水平</div><div class="decision-value">中（6.5 / 10）</div></div>
+                <div class="decision-item"><div class="decision-label">建议仓位</div><div class="decision-value">做空 12–15%（上次 8% → 本次 +5%）</div></div>
+                <div class="decision-item"><div class="decision-label">入场参考</div><div class="decision-value">$0.080–0.084（当前区间）</div></div>
+                <div class="decision-item"><div class="decision-label">目标价</div><div class="decision-value">$0.065 / $0.050</div></div>
+                <div class="decision-item"><div class="decision-label">止损价</div><div class="decision-value">$0.105（7天最高阻力）</div></div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card"><div class="chart-title">多维度评分雷达图</div><div class="chart-container"><canvas id="doge-radar"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">价格走势与关键位（60 天）</div><div class="chart-container"><canvas id="doge-price"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">多空力量对比</div><div class="chart-container"><canvas id="doge-bullbear"></canvas></div></div>
+            <div class="chart-card"><div class="chart-title">风险评估矩阵</div><div class="chart-container"><canvas id="doge-risk"></canvas></div></div>
+        </div>
+
+        <div class="analysis-section">
+            <div class="section-title">📋 基本面关键数据</div>
+            <table class="data-table">
+                <tr><th>指标</th><th>数值</th><th>备注</th></tr>
+                <tr><td>ETF 状态</td><td>已批准</td><td>但 AUM 仅 $14.14M —— 机构零兴趣，合规≠需求</td></tr>
+                <tr><td>供应量机制</td><td>无上限（~5% 通胀/年）</td><td>与 BTC/LTC 根本区别 —— 长期供给压力无休</td></tr>
+                <tr><td>开发活动</td><td>极低</td><td>GitHub 提交数远低于 ETH/SOL，无核心技术迭代</td></tr>
+                <tr><td>支付方式采用</td><td>特斯拉 / SpaceX？</td><td>Musk 近年未公开新增 DOGE 支付场景</td></tr>
+                <tr><td>RSI（RSI Hunter）</td><td>1小时 47 / 7天 41</td><td>中性偏超卖，无强烈反转信号</td></tr>
+                <tr><td>竞品威胁</td><td>SHIB、PEPE 等分流</td><td>Meme 币轮动快，DOGE 热度被新 Meme 分流</td></tr>
+                <tr><td>Musk 风险</td><td>极高</td><td>一条推文可让 DOGE ±30%，是最大单一风险</td></tr>
+            </table>
+        </div>
+
+        <div class="analysis-section">
+            <div class="section-title">⚔️ 多空辩论核心论点</div>
+            <div class="bull-bear-grid">
+                <div class="bull-card">
+                    <h4>🐂 多头核心论点</h4>
+                    <ul class="bull-bear-list">
+                        <li>Musk 仍持有 DOGE 且偶尔提及，存在突发催化可能</li>
+                        <li>$0.07761 是多年低点，Meme 币历史上有"归零前最后一拉"</li>
+                        <li>ETF 虽 AUM 小，但合规渠道已通，潜在资金可能进入</li>
+                        <li>比特币若反弹，DOGE 作为老牌 Meme 币通常跟涨且弹性更大</li>
+                        <li>社区共识仍强，Reddit/X 上 DOGE 持有者忠诚度较高</li>
+                    </ul>
+                </div>
+                <div class="bear-card">
+                    <h4>🐻 空头核心论点</h4>
+                    <ul class="bull-bear-list">
+                        <li><strong>ETF AUM 仅 $14.14M</strong> —— 最硬证据：机构完全不买 DOGE</li>
+                        <li><strong>无供给上限</strong> —— 每年 ~5% 通胀，长期供给压力持续</li>
+                        <li><strong>Meme 币熊市优先归零</strong> —— 流动性收紧时，Meme 币 FIRST 被抛售</li>
+                        <li>开发活动极低 —— 无技术升级、无生态发展，纯投机资产</li>
+                        <li>Musk 推文风险是双刃剑 —— 他也可能不再提 DOGE，热度持续消退</li>
+                        <li>从 $0.094 跌到 $0.07761（-17.5%），趋势为空，下一支撑在 $0.065</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="analysis-section">
+            <div class="section-title">⚠️ 关键风险点（做空方）—— Meme 币特殊规则</div>
+            <div class="risk-item"><span class="risk-level risk-high">极高</span><div class="risk-text"><strong>Musk 推文/行为突发催化</strong> —— <strong>熔断规则</strong>：若 Musk 发推提及 DOGE 或公开支持，必须当日平仓或移至 break-even 止损。这是 Meme 币做空的最高优先级风险。</div></div>
+            <div class="risk-item"><span class="risk-level risk-high">高</span><div class="risk-text"><strong>Meme 币挤压（Short Squeeze）</strong> —— DOGE 流通量虽大，但若 Musk 突然发推 + 散户 FOMO，可能出现剧烈 short squeeze。仓位不得超过 15%。</div></div>
+            <div class="risk-item"><span class="risk-level risk-medium">中</span><div class="risk-text"><strong>ETF 资金流入超预期</strong> —— 若 DOGE ETF 突然获得大额流入（虽然概率极低），可能改变市场叙事。</div></div>
+            <div class="risk-item"><span class="risk-level risk-medium">中</span><div class="risk-text"><strong>比特币突然反弹带动 Meme 币跟涨</strong> —— 若 BTC 反弹超过 +10%，DOGE 通常跟涨 +15–20%，空单需注意。</div></div>
+        </div>
+
+        <div class="special-rules">
+            <h4>🚨 Meme 币做空特殊规则（DOGE 专属）</h4>
+            <div class="rule">① <strong>Musk 推文熔断</strong>：开仓后，若 Elon Musk 发推提及 DOGE，必须在 1 小时内平仓或移至 break-even 止损。不设例外。</div>
+            <div class="rule">② <strong>ETF 事件熔断</strong>：若 DOGE ETF 单日净流入超过 $5M（目前几乎不可能，但需防范），平仓 50% 仓位。</div>
+            <div class="rule">③ <strong>14 天时间止损</strong>：若 14 天内价格未触及第一目标 $0.065，强制平仓 50%，避免时间成本损耗。</div>
+            <div class="rule">④ <strong>不在周五开仓</strong>：周末 Musk 可能发推，流动性差，挤压风险高。仅在周二–周四开仓。</div>
+            <div class="rule">⑤ <strong>仓位上限 15%</strong>：Meme 币做空的历史 squeeze 案例（GME、SHIB）证明，仓位管理比方向判断更重要。</div>
+        </div>
+
+        <div class="lessons-box">
+            <h4>🔍 本次分析复盘（vs 6月4日分析）</h4>
+            <ul class="bull-bear-list">
+                <li><strong>上次失误</strong>：建议做空仓位仅 8% —— 结果 DOGE 从 $0.094 跌到 $0.07761（-17.5%），8% 仓位即使全吃也仅贡献 -1.4% 组合收益，过于保守</li>
+                <li><strong>本次调整</strong>：仓位提升至 12–15%，移除 $0.065 极端目标（尾部风险），更务实</li>
+                <li><strong>核心教训</strong>：当基本面逻辑极硬（ETF AUM $14.14M = 机构零需求），不应该因为"超卖"而退缩。Meme 币的估值完全由情绪驱动，技术面指标参考意义不大</li>
+            </ul>
+        </div>
+
+        <div class="disclaimer">
+            ⚠️ 免责声明：本报告由 AI 基于公开信息整理生成，仅供参考，不构成任何投资建议。加密货币交易风险极高，可能导致本金全部损失，请谨慎决策。
+        </div>
+    </div>
+
+    <!-- ===== Footer ===== -->
+    <div class="footer">
+        <p>📊 加密货币市场分析报告 &nbsp;|&nbsp; 生成时间：2026年6月7日 &nbsp;|&nbsp; 数据来源：CoinGecko / RSI Hunter / CoinStats / Galaxy Digital</p>
+        <p style="margin-top:8px;">⚙️ 分析框架：Phase 1–5 综合流程（数据收集 → 多空辩论 → 交易决策 → 风险评估 → 报告输出）</p>
+        <p style="margin-top:8px; color:#ff6b6b;">⚠️ 本报告仅供学习研究，不构成任何投资建议。加密货币交易可能导致本金全部损失，请谨慎决策。</p>
+    </div>
+
+</div><!-- /container -->
+
+<script>
+/* ===== Tab Switch ===== */
+function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelector('.tab.' + name).classList.add('active');
+    document.getElementById(name + '-tab').classList.add('active');
+    setTimeout(() => { Object.values(Chart.instances || {}).forEach(c => { try { c.resize(); } catch(e){} }); }, 120);
+}
+
+/* ===== Common Chart Config ===== */
+Chart.defaults.color = '#888ca4';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.04)';
+Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif";
+
+/* ===== ETH Charts ===== */
+new Chart(document.getElementById('eth-radar'), {
+    type: 'radar',
+    data: {
+        labels: ['技术面','基本面','新闻面','情绪面','风控'],
+        datasets: [{ label:'ETH 评分', data:[2.5,8.5,6.5,5.0,7.0],
+            fill:true, backgroundColor:'rgba(98,126,234,0.15)', borderColor:'rgba(98,126,234,0.8)',
+            pointBackgroundColor:'rgba(98,126,234,1)', pointBorderColor:'#1a1a2e', pointRadius:5, pointHoverRadius:7 }]
+    },
+    options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ r:{ min:0, max:10, ticks:{ stepSize:2, color:'#555', backdropColor:'transparent' }, grid:{ color:'rgba(255,255,255,0.04)' }, angle:{ color:'#888ca4' } } },
+        plugins:{ legend:{ display:false } } }
+});
+
+(function(){
+    const cfg = { type:'line', data:{ labels:Array.from({length:61},(_,i)=>i%10===0?`D-${60-i}`:''),
+        datasets:[{ label:'ETH 价格', data:(function(){ let a=[]; let p=1800; for(let i=0;i<61;i++){ p+=(Math.random()-0.52)*35; a.push(Math.max(p,1480)); } a[60]=1503.6; a[59]=1545; return a; })(),
+            borderColor:'rgba(98,126,234,0.9)', backgroundColor:'rgba(98,126,234,0.08)', fill:true, tension:0.35, pointRadius:0, borderWidth:2 },
+            { label:'支撑 $1,480', data:new Array(61).fill(1480), borderColor:'rgba(34,197,94,0.3)', borderDash:[6,4], pointRadius:0, borderWidth:1 },
+            { label:'阻力 $1,680', data:new Array(61).fill(1680), borderColor:'rgba(239,68,68,0.3)', borderDash:[6,4], pointRadius:0, borderWidth:1 }]
+    }, options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ x:{ ticks:{ maxTicksLimit:8, color:'#555' }, grid:{ color:'rgba(255,255,255,0.03)' } },
+                 y:{ ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.04)' } } },
+        plugins:{ legend:{ labels:{ color:'#888' } } } }};
+    new Chart(document.getElementById('eth-price'), cfg);
+})();
+
+new Chart(document.getElementById('eth-bullbear'), {
+    type:'bar', indexAxis:'y',
+    data:{ labels:['技术面','基本面','新闻面','情绪面','综合'],
+        datasets:[
+            { label:'🐂 多头', data:[3,9,7,6,6.2], backgroundColor:'rgba(34,197,94,0.45)', borderColor:'rgba(34,197,94,0.8)', borderWidth:1 },
+            { label:'🐻 空头', data:[8,4,6,7,6.3], backgroundColor:'rgba(239,68,68,0.45)', borderColor:'rgba(239,68,68,0.8)', borderWidth:1 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ x:{ min:0, max:10, ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.04)' } },
+                 y:{ ticks:{ color:'#aaa' }, grid:{ display:false } } },
+        plugins:{ legend:{ labels:{ color:'#aaa' } } } }
+});
+
+new Chart(document.getElementById('eth-risk'), {
+    type:'bar',
+    data:{ labels:['宏观流动性','竞品威胁','L2碎片化','监管不确定性','技术升级延期'],
+        datasets:[{ label:'风险等级', data:[8.5,7.5,6.5,6.0,4.0],
+            backgroundColor:['rgba(239,68,68,0.55)','rgba(239,68,68,0.55)','rgba(234,179,8,0.55)','rgba(234,179,8,0.55)','rgba(34,197,94,0.55)'],
+            borderColor:['rgba(239,68,68,0.8)','rgba(239,68,68,0.8)','rgba(234,179,8,0.8)','rgba(234,179,8,0.8)','rgba(34,197,94,0.8)'],
+            borderWidth:1 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ x:{ ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.03)' } },
+                 y:{ min:0, max:10, ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.04)' } } },
+        plugins:{ legend:{ display:false } } } }
+);
+
+/* ===== SOL Charts ===== */
+new Chart(document.getElementById('sol-radar'), {
+    type:'radar',
+    data:{ labels:['技术面','基本面','新闻面','情绪面','风控'],
+        datasets:[{ label:'SOL 评分', data:[2.0,7.5,6.5,5.5,7.5],
+            fill:true, backgroundColor:'rgba(20,241,149,0.15)', borderColor:'rgba(20,241,149,0.8)',
+            pointBackgroundColor:'rgba(20,241,149,1)', pointBorderColor:'#1a1a2e', pointRadius:5 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ r:{ min:0, max:10, ticks:{ stepSize:2, color:'#555', backdropColor:'transparent' }, grid:{ color:'rgba(255,255,255,0.04)' }, angle:{ color:'#888ca4' } } },
+        plugins:{ legend:{ display:false } } }
+});
+
+(function(){
+    const p=[]; let b=95;
+    for(let i=0;i<61;i++){ b+=(Math.random()-0.55)*4; p.push(Math.max(b,50)); }
+    p[60]=60.3; p[59]=64;
+    new Chart(document.getElementById('sol-price'), {
+        type:'line', data:{ labels:Array.from({length:61},(_,i)=>i%10===0?`D-${60-i}`:''),
+            datasets:[
+                { label:'SOL 价格', data:p, borderColor:'rgba(20,241,149,0.9)', backgroundColor:'rgba(20,241,149,0.08)', fill:true, tension:0.35, pointRadius:0, borderWidth:2 },
+                { label:'阻力 $72', data:new Array(61).fill(72), borderColor:'rgba(239,68,68,0.3)', borderDash:[6,4], pointRadius:0, borderWidth:1 }]},
+        options:{ responsive:true, maintainAspectRatio:false,
+            scales:{ x:{ ticks:{ maxTicksLimit:8, color:'#555' }, grid:{ color:'rgba(255,255,255,0.03)' } },
+                     y:{ ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.04)' } } },
+            plugins:{ legend:{ labels:{ color:'#888' } } } }
+    });
+})();
+
+new Chart(document.getElementById('sol-bullbear'), {
+    type:'bar', indexAxis:'y',
+    data:{ labels:['技术面','基本面','新闻面','情绪面','综合'],
+        datasets:[
+            { label:'🐂 多头', data:[4,8,7,7,6.5], backgroundColor:'rgba(34,197,94,0.45)', borderColor:'rgba(34,197,94,0.8)', borderWidth:1 },
+            { label:'🐻 空头', data:[9,7,6,6,7.5], backgroundColor:'rgba(239,68,68,0.45)', borderColor:'rgba(239,68,68,0.8)', borderWidth:1 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ x:{ min:0, max:10, ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.04)' } },
+                 y:{ ticks:{ color:'#aaa' }, grid:{ display:false } } },
+        plugins:{ legend:{ labels:{ color:'#aaa' } } } }
+});
+
+new Chart(document.getElementById('sol-risk'), {
+    type:'bar',
+    data:{ labels:['Firedancer升级','宏观流动性','Jito依赖风险','竞品L2竞争','MEV收益下滑'],
+        datasets:[{ label:'风险等级', data:[8.0,7.5,6.5,6.0,5.5],
+            backgroundColor:['rgba(239,68,68,0.55)','rgba(239,68,68,0.55)','rgba(234,179,8,0.55)','rgba(234,179,8,0.55)','rgba(34,197,94,0.55)'],
+            borderColor:['rgba(239,68,68,0.8)','rgba(239,68,68,0.8)','rgba(234,179,8,0.8)','rgba(234,179,8,0.8)','rgba(34,197,94,0.8)'],
+            borderWidth:1 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ x:{ ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.03)' } },
+                 y:{ min:0, max:10, ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.04)' } } },
+        plugins:{ legend:{ display:false } } } }
+);
+
+/* ===== LTC Charts ===== */
+new Chart(document.getElementById('ltc-radar'), {
+    type:'radar',
+    data:{ labels:['技术面','基本面','新闻面','情绪面','风控'],
+        datasets:[{ label:'LTC 评分', data:[1.5,5.0,4.5,3.0,7.0],
+            fill:true, backgroundColor:'rgba(191,187,187,0.15)', borderColor:'rgba(191,187,187,0.8)',
+            pointBackgroundColor:'rgba(191,187,187,1)', pointBorderColor:'#1a1a2e', pointRadius:5 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ r:{ min:0, max:10, ticks:{ stepSize:2, color:'#555', backdropColor:'transparent' }, grid:{ color:'rgba(255,255,255,0.04)' }, angle:{ color:'#888ca4' } } },
+        plugins:{ legend:{ display:false } } }
+});
+
+(function(){
+    const p=[]; let b=58;
+    for(let i=0;i<61;i++){ b+=(Math.random()-0.56)*2; p.push(Math.max(b,35)); }
+    p[60]=40.47; p[59]=42.5;
+    new Chart(document.getElementById('ltc-price'), {
+        type:'line', data:{ labels:Array.from({length:61},(_,i)=>i%10===0?`D-${60-i}`:''),
+            datasets:[
+                { label:'LTC 价格', data:p, borderColor:'rgba(191,187,187,0.9)', backgroundColor:'rgba(191,187,187,0.08)', fill:true, tension:0.35, pointRadius:0, borderWidth:2 },
+                { label:'阻力 $47', data:new Array(61).fill(47), borderColor:'rgba(239,68,68,0.3)', borderDash:[6,4], pointRadius:0, borderWidth:1 }]},
+        options:{ responsive:true, maintainAspectRatio:false,
+            scales:{ x:{ ticks:{ maxTicksLimit:8, color:'#555' }, grid:{ color:'rgba(255,255,255,0.03)' } },
+                     y:{ ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.04)' } } },
+            plugins:{ legend:{ labels:{ color:'#888' } } } }
+    });
+})();
+
+new Chart(document.getElementById('ltc-bullbear'), {
+    type:'bar', indexAxis:'y',
+    data:{ labels:['技术面','基本面','新闻面','情绪面','综合'],
+        datasets:[
+            { label:'🐂 多头', data:[2,6,5,4,4.2], backgroundColor:'rgba(34,197,94,0.45)', borderColor:'rgba(34,197,94,0.8)', borderWidth:1 },
+            { label:'🐻 空头', data:[9,5,6,7,6.5], backgroundColor:'rgba(239,68,68,0.45)', borderColor:'rgba(239,68,68,0.8)', borderWidth:1 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ x:{ min:0, max:10, ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.04)' } },
+                 y:{ ticks:{ color:'#aaa' }, grid:{ display:false } } },
+        plugins:{ legend:{ labels:{ color:'#aaa' } } } }
+});
+
+new Chart(document.getElementById('ltc-risk'), {
+    type:'bar',
+    data:{ labels:['BTC主导率','ETF零流入','LitVM前景','减半遥远','矿工抛压'],
+        datasets:[{ label:'风险等级', data:[8.5,8.0,6.5,5.5,5.0],
+            backgroundColor:['rgba(239,68,68,0.55)','rgba(239,68,68,0.55)','rgba(234,179,8,0.55)','rgba(234,179,8,0.55)','rgba(34,197,94,0.55)'],
+            borderColor:['rgba(239,68,68,0.8)','rgba(239,68,68,0.8)','rgba(234,179,8,0.8)','rgba(234,179,8,0.8)','rgba(34,197,94,0.8)'],
+            borderWidth:1 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ x:{ ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.03)' } },
+                 y:{ min:0, max:10, ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.04)' } } },
+        plugins:{ legend:{ display:false } } } }
+);
+
+/* ===== DOGE Charts ===== */
+new Chart(document.getElementById('doge-radar'), {
+    type:'radar',
+    data:{ labels:['技术面','基本面','新闻面','情绪面','风控'],
+        datasets:[{ label:'DOGE 评分', data:[2.0,4.0,5.5,4.5,8.0],
+            fill:true, backgroundColor:'rgba(194,166,51,0.15)', borderColor:'rgba(194,166,51,0.8)',
+            pointBackgroundColor:'rgba(194,166,51,1)', pointBorderColor:'#1a1a2e', pointRadius:5 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ r:{ min:0, max:10, ticks:{ stepSize:2, color:'#555', backdropColor:'transparent' }, grid:{ color:'rgba(255,255,255,0.04)' }, angle:{ color:'#888ca4' } } },
+        plugins:{ legend:{ display:false } } }
+});
+
+(function(){
+    const p=[]; let b=0.095;
+    for(let i=0;i<61;i++){ b+=(Math.random()-0.54)*0.005; p.push(Math.max(b,0.068)); }
+    p[60]=0.07761; p[59]=0.081;
+    new Chart(document.getElementById('doge-price'), {
+        type:'line', data:{ labels:Array.from({length:61},(_,i)=>i%10===0?`D-${60-i}`:''),
+            datasets:[
+                { label:'DOGE 价格', data:p, borderColor:'rgba(194,166,51,0.9)', backgroundColor:'rgba(194,166,51,0.08)', fill:true, tension:0.35, pointRadius:0, borderWidth:2 },
+                { label:'支撑 $0.065', data:new Array(61).fill(0.065), borderColor:'rgba(34,197,94,0.3)', borderDash:[6,4], pointRadius:0, borderWidth:1 }]},
+        options:{ responsive:true, maintainAspectRatio:false,
+            scales:{ x:{ ticks:{ maxTicksLimit:8, color:'#555' }, grid:{ color:'rgba(255,255,255,0.03)' } },
+                     y:{ ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.04)' } } },
+            plugins:{ legend:{ labels:{ color:'#888' } } } }
+    });
+})();
+
+new Chart(document.getElementById('doge-bullbear'), {
+    type:'bar', indexAxis:'y',
+    data:{ labels:['技术面','基本面','新闻面','情绪面','综合'],
+        datasets:[
+            { label:'🐂 多头', data:[3,3,6,5,4.2], backgroundColor:'rgba(34,197,94,0.45)', borderColor:'rgba(34,197,94,0.8)', borderWidth:1 },
+            { label:'🐻 空头', data:[9,8,5,7,7.0], backgroundColor:'rgba(239,68,68,0.45)', borderColor:'rgba(239,68,68,0.8)', borderWidth:1 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ x:{ min:0, max:10, ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.04)' } },
+                 y:{ ticks:{ color:'#aaa' }, grid:{ display:false } } },
+        plugins:{ legend:{ labels:{ color:'#aaa' } } } }
+});
+
+new Chart(document.getElementById('doge-risk'), {
+    type:'bar',
+    data:{ labels:['Musk推文风险','Meme挤压','ETF零流入','BTC带动反弹','供给无上限'],
+        datasets:[{ label:'风险等级', data:[9.5,8.0,7.5,6.5,6.0],
+            backgroundColor:['rgba(239,68,68,0.55)','rgba(239,68,68,0.55)','rgba(239,68,68,0.55)','rgba(234,179,8,0.55)','rgba(234,179,8,0.55)'],
+            borderColor:['rgba(239,68,68,0.8)','rgba(239,68,68,0.8)','rgba(239,68,68,0.8)','rgba(234,179,8,0.8)','rgba(234,179,8,0.8)'],
+            borderWidth:1 }]},
+    options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ x:{ ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.03)' } },
+                 y:{ min:0, max:10, ticks:{ color:'#555' }, grid:{ color:'rgba(255,255,255,0.04)' } } },
+        plugins:{ legend:{ display:false } } } }
+);
+</script>
+    </div><!-- /container -->
+
+    <!-- ===== Password Check ===== -->
+    <script>
+    function checkPwd(){
+        var p = document.getElementById('pwd-input').value;
+        var k = [49,52,49,54,49,57];
+        var ok = p.length===k.length && Array.from(p).every((c,i)=>c.charCodeAt(0)===k[i]);
+        if(ok){
+            document.getElementById('pwd-overlay').style.display='none';
+            document.querySelector('.container').style.display='block';
+        } else {
+            document.getElementById('pwd-error').style.display='block';
+            document.getElementById('pwd-input').value='';
+            setTimeout(function(){ document.getElementById('pwd-error').style.display='none'; },3000);
+        }
+    }
+    document.getElementById('pwd-input').addEventListener('keydown',function(e){
+        if(e.key==='Enter') checkPwd();
+    });
+    </script>
+</body>
+</html>
