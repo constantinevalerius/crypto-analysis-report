@@ -9,6 +9,7 @@ crypto-analysis-site/
 ├── index.html        # 月份选择着陆页（密码保护）
 ├── june-2026.html    # 2026年6月报告（ETH/SOL/LTC/DOGE 四币种）
 ├── july-2026.html    # 2026年7月报告（BTC/ETH/SOL/LTC/DOGE 五币种）
+├── august-2026.html  # 2026年8月报告（BTC/ETH/SOL/LTC/DOGE 五币种 · FOMC后市）
 ├── _redirects        # Netlify 配置
 ├── .gitignore
 └── README.md
@@ -45,8 +46,9 @@ crypto-analysis-site/
 - CoinGecko API
 - RSI Hunter
 - CryptoTakeProfit
-- Cryptonomist / MEXC
-- Sigloid / CoinDesk / CoinCentral
+- CoinXSight / TrendXBit
+- Cryptonomist / OKX Orbit
+- Sigloid / CoinLore / CoinPrediction / Bitget
 
 ## 免责声明
 

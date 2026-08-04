@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加密货币市场分析报告 — 2026年8月</title>
+    <meta name="description" content="BTC、ETH、SOL、LTC、DOGE 五币种8月技术分析报告，含多空辩论、风险评估与交易决策。">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin:0; padding:0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0b0e17;
+            --bg-card: #12162a;
+            --bg-card-alt: #181d35;
+            --border: #1e2444;
+            --text-primary: #e8eaf6;
+            --text-secondary: #888ca4;
+            --btc: #f7931a;
+            --eth: #627eea;
+            --sol: #14f195;
+            --ltc: #bfbbbb;
+            --doge: #c2a633;
+            --bull: #22c55e;
+            --bear: #ef4444;
+            --warn: #eab308;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container { max-width: 1280px; margin: 0 auto; display:none; }
+
+        /* ===== Header ===== */
+        .header {
+            text-align: center;
+            padding: 48px 32px 40px;
+            margin-bottom: 24px;
+            background: linear-gradient(160deg, #0f1628 0%, #141b33 50%, #0f1628 100%);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -60%; left: -20%;
+            width: 140%; height: 200%;
+            background: radial-gradient(ellipse at 30% 20%, rgba(247,147,26,0.06) 0%, transparent 60%),
+                        radial-gradient(ellipse at 70% 80%, rgba(20,241,149,0.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .header h1 { font-size: 32px; font-weight: 800; color: #fff; letter-spacing: -0.5px; position: relative; }
+        .header .subtitle { color: var(--text-secondary); font-size: 14px; margin-top: 10px; position: relative; }
+        .header .date-badge {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 6px 20px;
+            background: rgba(239,68,68,0.12);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 100px;
+            font-size: 13px;
+            color: var(--bear);
+            position: relative;
+        }
+        .nav-back { position:absolute; top:20px; left:24px; text-decoration:none; color:var(--text-secondary); font-size:14px; }
+        .nav-back:hover { color:var(--btc); }
+
+        /* ===== Coin Tabs ===== */
+        .coin-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .coin-tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 16px 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .coin-tab:hover { border-color: rgba(255,255,255,0.2); transform: translateY(-2px); }
+        .coin-tab.active { background: var(--bg-card-alt); }
+        .coin-tab .tab-symbol { font-size: 20px; font-weight: 800; }
+        .coin-tab .tab-price { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+        .coin-tab .tab-decision { font-size: 11px; font-weight: 700; margin-top: 6px; padding: 2px 10px; border-radius: 100px; display: inline-block; }
+
+        /* ===== Decision Card ===== */
+        .decision-card {
+            padding: 36px 32px;
+            border-radius: 20px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .decision-card.buy { background: linear-gradient(135deg, #0d3320 0%, #14532d 50%, #0d3320 100%); border: 1px solid rgba(34,197,94,0.3); }
+        .decision-card.sell { background: linear-gradient(135deg, #3b0d0d 0%, #7f1d1d 50%, #3b0d0d 100%); border: 1px solid rgba(239,68,68,0.3); }
+        .decision-card.hold { background: linear-gradient(135deg, #3b350d 0%, #713f12 50%, #3b350d 100%); border: 1px solid rgba(234,179,8,0.3); }
+        .decision-card .dc-label { font-size: 14px; opacity: 0.7; text-transform: uppercase; letter-spacing: 1px; }
+        .decision-card .dc-action { font-size: 52px; font-weight: 900; margin: 8px 0; }
+        .decision-card .dc-badges { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+        .dc-badge { padding: 6px 16px; border-radius: 100px; font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.12); }
+        .dc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; }
+        .dc-grid-item { background: rgba(255,255,255,0.08); padding: 16px; border-radius: 12px; }
+        .dc-grid-item .label { font-size: 12px; opacity: 0.6; }
+        .dc-grid-item .value { font-size: 22px; font-weight: 800; margin-top: 4px; }
+
+        /* ===== Chart Card ===== */
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        .chart-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--text-primary); }
+        .chart-card h2 .sub { font-size: 13px; font-weight: 400; color: var(--text-secondary); margin-left: 8px; }
+        .chart-wrap { position: relative; height: 320px; }
+        .chart-wrap.tall { height: 380px; }
+
+        /* ===== Text Section ===== */
+        .text-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        .text-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+        .text-card h3 { font-size: 15px; font-weight: 600; margin: 20px 0 10px; color: var(--text-secondary); }
+        .text-card p { margin-bottom: 12px; color: var(--text-secondary); font-size: 14px; }
+        .text-card ul { margin-left: 20px; margin-bottom: 12px; }
+        .text-card li { margin-bottom: 6px; color: var(--text-secondary); font-size: 14px; }
+        .text-card .highlight { color: var(--text-primary); font-weight: 600; }
+        .bull-text { color: var(--bull); }
+        .bear-text { color: var(--bear); }
+
+        /* ===== Data Table ===== */
+        .data-table { width:100%; border-collapse: collapse; margin: 12px 0; }
+        .data-table th { text-align:left; padding: 10px 14px; font-size: 12px; color: var(--text-secondary); border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.5px; }
+        .data-table td { padding: 10px 14px; font-size: 14px; border-bottom: 1px solid rgba(30,36,68,0.5); }
+        .data-table tr:last-child td { border-bottom: none; }
+
+        /* ===== Coin Content ===== */
+        .coin-content { display: none; }
+        .coin-content.active { display: block; }
+
+        .summary-bar {
+            display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+        }
+        .summary-chip {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 12px; padding: 14px 20px; flex: 1; min-width: 180px;
+        }
+        .summary-chip .label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+        .summary-chip .value { font-size: 20px; font-weight: 800; margin-top: 4px; }
+
+        .disclaimer {
+            text-align: center; color: var(--text-secondary); font-size: 12px;
+            padding: 24px; border-top: 1px solid var(--border); margin-top: 32px;
+            line-height: 1.8;
+        }
+
+        /* ===== Password Overlay ===== */
+        #pwd-overlay {
+            position: fixed; inset: 0; z-index: 9999;
+            background: #0b0e17;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+        #pwd-overlay h2 { color: #e8eaf6; font-size: 22px; margin-bottom: 8px; }
+        #pwd-overlay p { color: #888ca4; font-size: 14px; margin-bottom: 28px; }
+        #pwd-overlay input {
+            width: 280px; padding: 14px 20px;
+            background: #12162a; border: 1px solid #1e2444;
+            border-radius: 12px; color: #e8eaf6; font-size: 18px;
+            text-align: center; letter-spacing: 4px; outline: none;
+        }
+        #pwd-overlay input:focus { border-color: #f7931a; }
+        #pwd-overlay button {
+            margin-top: 16px; padding: 12px 48px;
+            background: #f7931a; color: #0b0e17; border: none;
+            border-radius: 12px; font-size: 16px; font-weight: 700;
+            cursor: pointer; transition: opacity 0.2s;
+        }
+        #pwd-overlay button:hover { opacity: 0.85; }
+        #pwd-error { color: #ef4444; font-size: 13px; margin-top: 12px; display: none; }
+        .pwd-icon { font-size: 40px; margin-bottom: 20px; }
+
+        @media (max-width: 768px) {
+            .dc-grid { grid-template-columns: repeat(2, 1fr); }
+            .coin-tab { min-width: 100px; }
+            .header h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== Password Overlay ===== -->
+    <div id="pwd-overlay">
+        <div class="pwd-icon">🔐</div>
+        <h2>访问验证</h2>
+        <p>请输入访问密码</p>
+        <input type="password" id="pwd-input" placeholder="••••••" autocomplete="off">
+        <button onclick="checkPwd()">进入</button>
+        <div id="pwd-error">密码错误，请重试</div>
+    </div>
+
+    <div class="container">
+    <a href="index.html" class="nav-back">← 返回月份选择</a>
+
+    <!-- ===== Header ===== -->
+    <div class="header">
+        <h1>加密货币市场分析报告</h1>
+        <div class="subtitle">BTC · ETH · SOL · LTC · DOGE — 五币种系统性投资分析</div>
+        <div class="date-badge">📊 2026年8月 · 数据截至 8月4日 · FOMC 后市</div>
+    </div>
+
+    <!-- ===== Coin Tabs ===== -->
+    <div class="coin-tabs">
+        <div class="coin-tab active" onclick="switchCoin('btc')" id="tab-btc">
+            <div class="tab-symbol" style="color:var(--btc)">BTC</div>
+            <div class="tab-price">$62,838</div>
+            <div class="tab-decision" style="background:rgba(234,179,8,0.15);color:var(--warn)">HOLD</div>
+        </div>
+        <div class="coin-tab" onclick="switchCoin('eth')" id="tab-eth">
+            <div class="tab-symbol" style="color:var(--eth)">ETH</div>
+            <div class="tab-price">$1,867</div>
+            <div class="tab-decision" style="background:rgba(234,179,8,0.15);color:var(--warn)">HOLD</div>
+        </div>
+        <div class="coin-tab" onclick="switchCoin('sol')" id="tab-sol">
+            <div class="tab-symbol" style="color:var(--sol)">SOL</div>
+            <div class="tab-price">$73.10</div>
+            <div class="tab-decision" style="background:rgba(234,179,8,0.15);color:var(--warn)">HOLD</div>
+        </div>
+        <div class="coin-tab" onclick="switchCoin('ltc')" id="tab-ltc">
+            <div class="tab-symbol" style="color:var(--ltc)">LTC</div>
+            <div class="tab-price">$44.18</div>
+            <div class="tab-decision" style="background:rgba(234,179,8,0.15);color:var(--warn)">HOLD</div>
+        </div>
+        <div class="coin-tab" onclick="switchCoin('doge')" id="tab-doge">
+            <div class="tab-symbol" style="color:var(--doge)">DOGE</div>
+            <div class="tab-price">$0.0701</div>
+            <div class="tab-decision" style="background:rgba(239,68,68,0.15);color:var(--bear)">SELL</div>
+        </div>
+    </div>
+
+    <!-- ===== BTC Content ===== -->
+    <div class="coin-content active" id="content-btc">
+        <div class="decision-card hold">
+            <div class="dc-label">最终交易决策</div>
+            <div class="dc-action">🟡 HOLD</div>
+            <div class="dc-badges">
+                <span class="dc-badge">信心：中</span>
+                <span class="dc-badge">风险：中高</span>
+                <span class="dc-badge">趋势：FOMC后测试EMA200</span>
+            </div>
+            <div class="dc-grid">
+                <div class="dc-grid-item"><div class="label">入场价</div><div class="value">$61,500-63,000</div></div>
+                <div class="dc-grid-item"><div class="label">目标价 T1/T2</div><div class="value">$65,600 / $68,200</div></div>
+                <div class="dc-grid-item"><div class="label">止损价</div><div class="value">$59,800</div></div>
+                <div class="dc-grid-item"><div class="label">建议仓位</div><div class="value">10-15%</div></div>
+            </div>
+        </div>
+
+        <div class="summary-bar">
+            <div class="summary-chip"><div class="label">RSI(14)</div><div class="value" style="color:var(--bear)">45.0</div></div>
+            <div class="summary-chip"><div class="label">MACD</div><div class="value" style="color:var(--bear)">FOMC后死叉</div></div>
+            <div class="summary-chip"><div class="label">恐惧贪婪</div><div class="value" style="color:var(--bear)">28 恐惧</div></div>
+            <div class="summary-chip"><div class="label">EMA200</div><div class="value" style="color:var(--warn)">$59,840 测试中</div></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📊 综合评分雷达图 <span class="sub">五维度 0-10 分</span></h2>
+            <div class="chart-wrap"><canvas id="btc-radar"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📈 关键价格水平 <span class="sub">支撑与阻力</span></h2>
+            <table class="data-table">
+                <tr><th>类型</th><th>价位</th><th>说明</th></tr>
+                <tr><td style="color:var(--bear)">阻力 R3</td><td>$72,400</td><td>6月周期高点（大量获利盘）</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R2</td><td>$68,150</td><td>7月18日摆动高点</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R1</td><td>$65,600</td><td>FOMC拒绝位（天花板）</td></tr>
+                <tr><td style="color:var(--warn)">当前价</td><td><strong>$62,838</strong></td><td>8月3日，FOMC后回落</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S1</td><td>$62,275</td><td>本周低点 + 50日均线</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S2</td><td>$60,000</td><td>心理整数关口（5月来市场底）</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S3</td><td>$59,840</td><td>EMA200（宏观趋势防线，测试中）</td></tr>
+            </table>
+        </div>
+
+        <div class="chart-card">
+            <h2>⚖️ 多空论点对比 <span class="sub">权重 1-10</span></h2>
+            <div class="chart-wrap"><canvas id="btc-bullbear"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📋 风险评估 <span class="sub">三方风险评分</span></h2>
+            <div class="chart-wrap"><canvas id="btc-risk"></canvas></div>
+        </div>
+
+        <div class="text-card">
+            <h2>📝 BTC 详细分析</h2>
+            <h3>技术面（评分 4.5/10）</h3>
+            <p>BTC 在8月1日突破<span class="highlight">对称三角形</span>至 $66,627（RSI 58-62，MACD金叉），但 FOMC 会议后遭暴力拒绝，跌回 $62,838。日线 RSI 跌破 50 至 45.0，MACD柱状图转负扩大，空头重新掌控短期动能。价格正在测试 <span class="highlight">EMA200 $59,840</span>——这是2025年金叉以来从未被跌破的宏观趋势防线。若日线收盘跌破 EMA200，将确认中期趋势反转。</p>
+            <h3>基本面（评分 7/10）</h3>
+            <p>2024年减半后牛市周期仍在运行。5-6月的回调是从3月低点到5月 ATH 涨幅后的健康回撤。BTC ETF 持续净流入提供支撑。8月季节性历史偏弱（"wait-and-see"态度普遍）。BTC 主导率 51.2-56.4%，资金避险于 BTC 而非山寨币。鲸鱼分布评分 31/100（重度分发），尤其在 Meme 板块。</p>
+            <h3>新闻面（评分 4/10）</h3>
+            <ul>
+                <li>FOMC 会议触发极度恐惧，BTC 在 $65K 被暴力拒绝</li>
+                <li>AI 情绪评分 38（看跌谨慎），宏观拒绝确认</li>
+                <li>鲸鱼活动评分 31/100——重度分发，尤其 Meme 板块</li>
+                <li>地缘政治缓和消息提供临时支撑</li>
+                <li>BTC ETF 持续净流入抵消部分抛压</li>
+            </ul>
+            <h3>情绪面（评分 3/10）</h3>
+            <p>恐惧贪婪指数 28（恐惧），市场趋势评分 52/100（长期看多动能严重承压）。衍生品热度 65/100（空头堆积推高资金费率）。78% 的 $2.18亿 清算来自空头——FOMC 前的轧空被反转。OI $15.6B（下降-2.42%），参与度萎缩。</p>
+            <h3>多空辩论裁决</h3>
+            <p><span class="bull-text">多头核心</span>：减半周期牛市未破（EMA200未被收盘跌破）、ETF持续净流入、8月季节性虽弱但非崩盘、极度恐惧是逆向买入信号。</p>
+            <p><span class="bear-text">空头核心</span>：FOMC暴力拒绝$65K确立天花板、RSI跌破50、MACD死叉、鲸鱼重度分发31/100、EMA200正在被测试（若跌破=趋势反转）。</p>
+            <p><span class="highlight">裁决：HOLD</span> — 7月给的BUY方向曾正确（$62-65K入场区间有效），但 FOMC 反转打掉了 $68K 目标。现在不追空（EMA200支撑太关键），也不追多（FOMC天花板太硬）。等 EMA200 测试结果：守住反弹看 $65,600，失守则看 $58,000。</p>
+            <h3>7月复盘</h3>
+            <p>7月判断 BUY @ $62-65K，目标 $68K/$73.8K。8月初 BTC 曾冲至 $66,627 但 FOMC 暴力打回 $62,838。<span class="highlight">入场区间正确但目标未达</span>——FOMC 是不可预测的宏观事件，非技术面能预判。教训：在重大宏观事件（FOMC）前应减仓或对冲。</p>
+            <h3>关键催化剂 & 风险</h3>
+            <ul>
+                <li>🟢 催化：放量收回 $65,600 → 趋势恢复，目标 $68,200</li>
+                <li>🟢 催化：恐惧贪婪回升至40+，散户资金回流</li>
+                <li>🔴 风险：日线收盘跌破 EMA200 $59,840 → 中期趋势反转</li>
+                <li>🔴 风险：跌破 $60,000 心理关口 → 恐慌性抛售</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ===== ETH Content ===== -->
+    <div class="coin-content" id="content-eth">
+        <div class="decision-card hold">
+            <div class="dc-label">最终交易决策</div>
+            <div class="dc-action">🟡 HOLD</div>
+            <div class="dc-badges">
+                <span class="dc-badge">信心：中</span>
+                <span class="dc-badge">风险：中</span>
+                <span class="dc-badge">趋势：FOMC后弱修复</span>
+            </div>
+            <div class="dc-grid">
+                <div class="dc-grid-item"><div class="label">入场价</div><div class="value">$1,822-1,867</div></div>
+                <div class="dc-grid-item"><div class="label">目标价 T1/T2</div><div class="value">$1,935 / $1,973</div></div>
+                <div class="dc-grid-item"><div class="label">止损价</div><div class="value">$1,767</div></div>
+                <div class="dc-grid-item"><div class="label">建议仓位</div><div class="value">8-12%</div></div>
+            </div>
+        </div>
+
+        <div class="summary-bar">
+            <div class="summary-chip"><div class="label">RSI(14)</div><div class="value" style="color:var(--warn)">55.0</div></div>
+            <div class="summary-chip"><div class="label">MACD</div><div class="value" style="color:var(--bear)">柱状图转负</div></div>
+            <div class="summary-chip"><div class="label">EMA</div><div class="value" style="color:var(--bear)">全部在上方</div></div>
+            <div class="summary-chip"><div class="label">ETF</div><div class="value" style="color:var(--bull)">净流入持续</div></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📊 综合评分雷达图</h2>
+            <div class="chart-wrap"><canvas id="eth-radar"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📈 关键价格水平</h2>
+            <table class="data-table">
+                <tr><th>类型</th><th>价位</th><th>说明</th></tr>
+                <tr><td style="color:var(--bear)">阻力 R4</td><td>$2,346</td><td>EMA200（宏观阻力）</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R3</td><td>$1,973</td><td>枢轴 R3</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R2</td><td>$1,950</td><td>关键技术位（需放量突破）</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R1</td><td>$1,935</td><td>本周高点 + 100日均线</td></tr>
+                <tr><td style="color:var(--warn)">当前价</td><td><strong>$1,867</strong></td><td>8月4日，低于所有EMA</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S1</td><td>$1,850</td><td>日内低点</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S2</td><td>$1,822</td><td>本周低点</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S3</td><td>$1,767</td><td>50日均线</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S4</td><td>$1,503</td><td>6月7日低点（极限支撑）</td></tr>
+            </table>
+        </div>
+
+        <div class="chart-card">
+            <h2>⚖️ 多空论点对比</h2>
+            <div class="chart-wrap"><canvas id="eth-bullbear"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📋 风险评估</h2>
+            <div class="chart-wrap"><canvas id="eth-risk"></canvas></div>
+        </div>
+
+        <div class="text-card">
+            <h2>📝 ETH 详细分析</h2>
+            <h3>技术面（评分 4/10）</h3>
+            <p>ETH 从7月的 $1,802 微涨至 $1,867，但 FOMC 后跌破 $1,900 关键位，<span class="highlight">低于所有主要 EMA</span>。8月1日 MACD 曾金叉（+1.45），但到8月4日柱状图已转负（DIF 18.29 < DEA 28.40），多头动能衰竭。RSI ~55 中性偏弱。EMA5/10/20 三线高度粘合（$1,864-1,870），典型震荡信号。布林带收窄，价格紧贴下轨（%B 0.22）。SAR $1,948 远在上方，抛压参考位清晰。</p>
+            <h3>基本面（评分 7.5/10）</h3>
+            <p>ETH 基本面仍是五币中最强：DeFi TVL $55-70B 绝对主导，质押率 29-30.5%，双重通缩机制持续。Pectra/Fusaka 升级完成。ETH ETF 持续净流入，抵消部分抛压。但 SOL DEX 交易量超车仍是长期竞争威胁。ETH 对 BTC 持续弱势（BTC主导率 51-56%），资金先入 BTC 再轮动山寨的逻辑未变。</p>
+            <h3>新闻面（评分 5/10）</h3>
+            <ul>
+                <li>FOMC 鹰派，年内降息预期延后，压制风险资产</li>
+                <li>ETH ETF 持续净流入（抵消部分抛压）</li>
+                <li>SOL DEX 交易量超越 ETH+L2 总和（竞争威胁加剧）</li>
+                <li>Arthur Hayes 高买低卖亏损 $241K（但 ETH 表现坚挺）</li>
+                <li>Pectra/Fusaka 升级持续提升网络效率</li>
+            </ul>
+            <h3>情绪面（评分 4/10）</h3>
+            <p>恐惧贪婪指数 28（恐惧），BTC 主导率 51-56% 持续压制山寨币轮动。ETH 对 BTC 相对弱势持续。资金费率 0.0024%（接近中性），多空比温和偏多但无 FOMO。OI 持续下降，参与度萎缩。</p>
+            <h3>多空辩论裁决</h3>
+            <p><span class="bull-text">多头核心</span>：基本面最强（TVL $55-70B）、双重通缩、ETF持续净流入、RSI 55有上行空间、从 $1,503 低点反弹24%。</p>
+            <p><span class="bear-text">空头核心</span>：低于所有EMA、MACD柱状图转负、布林带收窄可能向下突破、BTC主导率压制、FOMC后$1,900失守技术上 damaging。</p>
+            <p><span class="highlight">裁决：HOLD</span> — 基本面太强不做空，技术面太弱不追多。等 $1,950 放量突破确认再加仓，或在 $1,822 回踩轻仓试多。7月复盘：HOLD判断正确，T1目标 $1,853 命中！ETH 从 $1,802 涨到 $1,867 验证了基本面托底逻辑，但 FOMC 打断了上行势头。</p>
+            <h3>关键催化剂 & 风险</h3>
+            <ul>
+                <li>🟢 催化：放量突破 $1,950 → 目标 $1,973/$2,346</li>
+                <li>🟢 催化：ETH ETF 转为持续大额净流入</li>
+                <li>🔴 风险：收盘跌破 $1,822 → 测试 $1,767（50日均线）</li>
+                <li>🔴 风险：BTC 主导率继续走高，山寨币失血</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ===== SOL Content ===== -->
+    <div class="coin-content" id="content-sol">
+        <div class="decision-card hold">
+            <div class="dc-label">最终交易决策</div>
+            <div class="dc-action">🟡 HOLD</div>
+            <div class="dc-badges">
+                <span class="dc-badge">信心：中</span>
+                <span class="dc-badge">风险：中高</span>
+                <span class="dc-badge">趋势：偏空，Alpenglow催化剂待发</span>
+            </div>
+            <div class="dc-grid">
+                <div class="dc-grid-item"><div class="label">入场价</div><div class="value">等$76+或$70破</div></div>
+                <div class="dc-grid-item"><div class="label">目标价 T1/T2</div><div class="value">$84 / $76(空)</div></div>
+                <div class="dc-grid-item"><div class="label">止损价</div><div class="value">$68 / $80</div></div>
+                <div class="dc-grid-item"><div class="label">建议仓位</div><div class="value">5-8%</div></div>
+            </div>
+        </div>
+
+        <div class="summary-bar">
+            <div class="summary-chip"><div class="label">RSI(14) 日线</div><div class="value" style="color:var(--bear)">38.0</div></div>
+            <div class="summary-chip"><div class="label">随机指标</div><div class="value" style="color:var(--bull)">超卖买入信号</div></div>
+            <div class="summary-chip"><div class="label">MACD 日线</div><div class="value" style="color:var(--bear)">负值-0.09</div></div>
+            <div class="summary-chip"><div class="label">Alpenglow</div><div class="value" style="color:var(--bull)">8-10月上线</div></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📊 综合评分雷达图</h2>
+            <div class="chart-wrap"><canvas id="sol-radar"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📈 关键价格水平</h2>
+            <table class="data-table">
+                <tr><th>类型</th><th>价位</th><th>说明</th></tr>
+                <tr><td style="color:var(--bear)">阻力 R4</td><td>$93.55</td><td>EMA200（距现价+28%）</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R3</td><td>$83.86</td><td>近期高点</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R2</td><td>$76.07</td><td>EMA50（关键阻力）</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R1</td><td>$74.74</td><td>EMA20 + 日线枢轴</td></tr>
+                <tr><td style="color:var(--warn)">当前价</td><td><strong>$73.10</strong></td><td>8月4日，低于所有EMA</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S1</td><td>$72.19</td><td>日线S1 + 布林下轨$71.64</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S2</td><td>$70.58</td><td>本周低点 + 心理关口</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S3</td><td>$68.95</td><td>周线S1</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S4</td><td>$60.42</td><td>6月7日低点（趋势生命线）</td></tr>
+            </table>
+        </div>
+
+        <div class="chart-card">
+            <h2>⚖️ 多空论点对比</h2>
+            <div class="chart-wrap"><canvas id="sol-bullbear"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📋 风险评估</h2>
+            <div class="chart-wrap"><canvas id="sol-risk"></canvas></div>
+        </div>
+
+        <div class="text-card">
+            <h2>📝 SOL 详细分析</h2>
+            <h3>技术面（评分 3.5/10）</h3>
+            <p>SOL 从7月的 $78 跌至 $73.10，<span class="highlight">低于所有主要 EMA</span>（EMA20 $74.74、EMA50 $76.07、EMA200 $93.55）。日线 RSI 38.0 接近超卖区，MACD柱状图负值（-0.09），空头排列完整。但<span class="highlight">随机指标 %K=19.66/%D=25.57</span> 发出超卖买入信号，Williams %R -80.88 也指向买入。布林带下轨 $71.64 正在被测试。价格处于对称三角形下沿，$70 是多空分水岭。</p>
+            <h3>基本面（评分 6.5/10）</h3>
+            <p>SOL DEX 交易量市场份额约41%仍领先，TVL $18.7B。DeFi 活动短期回升（Raydium AMM 费用日内 +87%、Orca +35%），但30天趋势仍降25-50%。网络收入-68%问题未改善。<span class="highlight">Alpenglow 升级是最大催化剂</span>：预计8-10月分阶段主网上线，目标将交易最终确认从 12.8秒 降至 100-150毫秒，释放75%区块空间。现货 SOL ETF 累计净流入超 $10亿，链上 RWA 超 $16亿，开发者增长超 ETH 45%。</p>
+            <h3>新闻面（评分 6/10）</h3>
+            <ul>
+                <li>Alpenglow 升级8-10月分阶段推出（最终性150ms、TPS目标10万）</li>
+                <li>SOL ETF 连续两日净流入（$403K），但本周先出$18M后入$19M</li>
+                <li>资金费率升至 0.0052%（多头需求增加）</li>
+                <li>DeFi 活动30天趋势下降（Raydium -26%、Orca -25%）</li>
+                <li>恐惧贪婪指数 28，BTC主导率 56.37%压制山寨轮动</li>
+            </ul>
+            <h3>情绪面（评分 3.5/10）</h3>
+            <p>恐惧贪婪指数 28（恐惧），BTC主导率 56.37% 确认资金未轮动至山寨币。Taker买卖比 0.895（主动卖出压制主动买入），但散户多头73.8%、顶级交易员多头75.6%（精明资金在布局多头）。OI $4.36B（-1%），参与度弱。资金费率 0.0052% 微正。</p>
+            <h3>多空辩论裁决</h3>
+            <p><span class="bull-text">多头核心</span>：Alpenglow升级是改变游戏规则的催化剂（最终性150ms）、DEX份额41%领先、随机指标超卖买入信号、ETF累计净流入超$10亿、开发者增长超ETH 45%。</p>
+            <p><span class="bear-text">空头核心</span>：低于所有EMA（空头排列完整）、收入-68%未改善、RSI 38仍有下跌空间、DeFi活动30天降25-50%、从ATH跌75%。</p>
+            <p><span class="highlight">裁决：HOLD</span> — SOL 处于"技术面弱+基本面有催化剂"的矛盾状态。$70 是多空分水岭：守住可能因 Alpenglow 催化反弹至 $76-84，跌破则看 $60-65。7月复盘：HOLD判断方向正确（未达$76入场区间，价格从$78跌至$73），但 $70 止损险被触发。这次等方向明确——$76+ 放量追多，$70 跌破做空。</p>
+            <h3>关键催化剂 & 风险</h3>
+            <ul>
+                <li>🟢 催化：Alpenglow 主网上线 → 革命性效率提升，可能引爆上涨</li>
+                <li>🟢 催化：日线收盘站上 EMA50 $76 → 空头排列瓦解</li>
+                <li>🔴 风险：跌破 $70 → 测试 $68.95/$60.42</li>
+                <li>🔴 风险：Alpenglow 延期或不及预期 → 估值逻辑恶化</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ===== LTC Content ===== -->
+    <div class="coin-content" id="content-ltc">
+        <div class="decision-card hold">
+            <div class="dc-label">最终交易决策</div>
+            <div class="dc-action">🟡 HOLD</div>
+            <div class="dc-badges">
+                <span class="dc-badge">信心：低</span>
+                <span class="dc-badge">风险：中</span>
+                <span class="dc-badge">趋势：区间震荡 $39-48</span>
+            </div>
+            <div class="dc-grid">
+                <div class="dc-grid-item"><div class="label">入场价</div><div class="value">$39-40(多)/$48+(空)</div></div>
+                <div class="dc-grid-item"><div class="label">目标价 T1/T2</div><div class="value">$44.66 / $48.24</div></div>
+                <div class="dc-grid-item"><div class="label">止损价</div><div class="value">$38.00</div></div>
+                <div class="dc-grid-item"><div class="label">建议仓位</div><div class="value">5-8%</div></div>
+            </div>
+        </div>
+
+        <div class="summary-bar">
+            <div class="summary-chip"><div class="label">RSI(14)</div><div class="value" style="color:var(--warn)">42.0</div></div>
+            <div class="summary-chip"><div class="label">KDJ-J</div><div class="value" style="color:var(--bear)">-17.15 极超卖</div></div>
+            <div class="summary-chip"><div class="label">MA50</div><div class="value" style="color:var(--warn)">$44.66 附近</div></div>
+            <div class="summary-chip"><div class="label">55日区间</div><div class="value">$39.25-48.24</div></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📊 综合评分雷达图</h2>
+            <div class="chart-wrap"><canvas id="ltc-radar"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📈 关键价格水平</h2>
+            <table class="data-table">
+                <tr><th>类型</th><th>价位</th><th>说明</th></tr>
+                <tr><td style="color:var(--bear)">阻力 R3</td><td>$48.24</td><td>55日区间上沿</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R2</td><td>$47.74</td><td>AI预测阻力位</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R1</td><td>$44.66</td><td>MA50（关键阻力）</td></tr>
+                <tr><td style="color:var(--warn)">当前价</td><td><strong>$44.18</strong></td><td>8月3日，区间中部</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S1</td><td>$43.29</td><td>布林上轨（反转为阻）</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S2</td><td>$41.50</td><td>AI预测支撑位</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S3</td><td>$39.25</td><td>55日区间下沿 + 365日低点</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S4</td><td>$38.03</td><td>布林下轨</td></tr>
+            </table>
+        </div>
+
+        <div class="chart-card">
+            <h2>⚖️ 多空论点对比</h2>
+            <div class="chart-wrap"><canvas id="ltc-bullbear"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📋 风险评估</h2>
+            <div class="chart-wrap"><canvas id="ltc-risk"></canvas></div>
+        </div>
+
+        <div class="text-card">
+            <h2>📝 LTC 详细分析</h2>
+            <h3>技术面（评分 3.5/10）</h3>
+            <p>LTC 在 $44.18 徘徊，处于55日区间（$39.25-48.24）中部，<span class="highlight">无明确方向</span>。RSI 42.0 偏弱但未超卖，MACD 柱状图负值（-0.693）但幅度不大（弱空头非强势下跌）。KDJ J=-17.15 <span class="highlight">极度超卖</span>，历史上该位置常出现均值回归反弹。布林带 $38.03-43.29 收窄，ATR% 仅 3.32（低波动）。价格在 MA50 $44.66 附近反复争夺，这是多空分水岭。OI 下降-2.42%，参与度萎缩。</p>
+            <h3>基本面（评分 4.5/10）</h3>
+            <p>LTC ETF 已批准但资金流入依然极为有限——机构需求未实质化。LitVM L2 进展缓慢。算力维持但价格在 365日区间下半段（$39.25-136.03），矿工收入承压。LTC 作为"数字白银"叙事缺乏独立催化。与 BTC 相关性高（0.882），Beta 0.753（低敏感度），属于跟随而非引领。</p>
+            <h3>新闻面（评分 3.5/10）</h3>
+            <ul>
+                <li>ETF 批准后资金流入仍几乎为零</li>
+                <li>LitVM L2 进展缓慢，智能合约功能未落地</li>
+                <li>无重大利好催化，市场关注度极低</li>
+                <li>支付采用无实质进展（PayPal/VISA整合停滞）</li>
+                <li>与 BCH、DOGE 等支付币竞争无优势</li>
+            </ul>
+            <h3>情绪面（评分 3/10）</h3>
+            <p>恐惧贪婪指数 28（恐惧），多空比 2.14（低于30日均值，多头信心减弱）。资金费率接近中性（+0.000058%），OI 持续下降-2.42%。24h 成交量仅 $146.68M（极低迷），鲸鱼按兵不动。市场对 LTC 几乎没有讨论热度。</p>
+            <h3>多空辩论裁决</h3>
+            <p><span class="bull-text">多头核心</span>：KDJ J=-17.15 极度超卖（均值回归反弹概率高）、55日区间下沿 $39.25 是强支撑、低波动（ATR 3.32%）意味着一旦突破动能大。</p>
+            <p><span class="bear-text">空头核心</span>：ETF零流入=机构零需求、MA50 $44.66 构成天花板、无独立催化、LitVM前景不明、与BTC高度相关但低Beta（BTC涨LTC不涨）。</p>
+            <p><span class="highlight">裁决：HOLD</span> — LTC 处于55日区间中部，无明确方向。7月给的 SELL（入场$43.5-44.5，目标$40.5/$39）<span class="highlight">方向判断不够精准</span>——LTC 没有继续下跌，而是横盘在 $44 附近。KDJ J=-17.15 极度超卖提示短期反弹概率更高。策略改为区间操作：$39-40 轻仓做多目标 $44.66/$48.24，或等 $48+ 突破失败后做空。不追、不扛、等边界。</p>
+            <h3>关键催化剂 & 风险</h3>
+            <ul>
+                <li>🟢 催化：放量突破 MA50 $44.66 → 目标 $48.24</li>
+                <li>🟢 催化：ETF 资金转为持续净流入</li>
+                <li>🔴 风险：跌破 $41.50 → 测试 $39.25（区间下沿）</li>
+                <li>🔴 风险：跌破 $39.25 → 下一个支撑遥远，恐慌性抛售</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ===== DOGE Content ===== -->
+    <div class="coin-content" id="content-doge">
+        <div class="decision-card sell">
+            <div class="dc-label">最终交易决策</div>
+            <div class="dc-action">🔴 SELL</div>
+            <div class="dc-badges">
+                <span class="dc-badge">信心：中</span>
+                <span class="dc-badge">风险：高</span>
+                <span class="dc-badge">趋势：逼近52周新低</span>
+            </div>
+            <div class="dc-grid">
+                <div class="dc-grid-item"><div class="label">入场价</div><div class="value">$0.072-0.074</div></div>
+                <div class="dc-grid-item"><div class="label">目标价 T1/T2</div><div class="value">$0.0681 / $0.0650</div></div>
+                <div class="dc-grid-item"><div class="label">止损价</div><div class="value">$0.081</div></div>
+                <div class="dc-grid-item"><div class="label">建议仓位</div><div class="value">8-10%</div></div>
+            </div>
+        </div>
+
+        <div class="summary-bar">
+            <div class="summary-chip"><div class="label">RSI(14)</div><div class="value" style="color:var(--bear)">38.0</div></div>
+            <div class="summary-chip"><div class="label">52周低点</div><div class="value" style="color:var(--bear)">$0.06766 逼近</div></div>
+            <div class="summary-chip"><div class="label">技术评级</div><div class="value" style="color:var(--bear)">强力卖出</div></div>
+            <div class="summary-chip"><div class="label">年化通胀</div><div class="value" style="color:var(--bear)">3.4%</div></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📊 综合评分雷达图</h2>
+            <div class="chart-wrap"><canvas id="doge-radar"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📈 关键价格水平</h2>
+            <table class="data-table">
+                <tr><th>类型</th><th>价位</th><th>说明</th></tr>
+                <tr><td style="color:var(--bear)">阻力 R4</td><td>$0.101</td><td>EMA200（距现价+44%）</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R3</td><td>$0.092</td><td>中期目标（突破$0.079后）</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R2</td><td>$0.079</td><td>关键阻力（收复后看$0.092）</td></tr>
+                <tr><td style="color:var(--bear)">阻力 R1</td><td>$0.0715</td><td>布林中轨 + 日内高点</td></tr>
+                <tr><td style="color:var(--warn)">当前价</td><td><strong>$0.0701</strong></td><td>8月4日，逼近52周新低</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S1</td><td>$0.069-0.070</td><td>核心博弈区间</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S2</td><td>$0.0681</td><td>布林下轨</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S3</td><td>$0.06766</td><td>52周低点（趋势生命线）</td></tr>
+                <tr><td style="color:var(--bull)">支撑 S4</td><td>$0.0642</td><td>深度支撑</td></tr>
+            </table>
+        </div>
+
+        <div class="chart-card">
+            <h2>⚖️ 多空论点对比</h2>
+            <div class="chart-wrap"><canvas id="doge-bullbear"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h2>📋 风险评估</h2>
+            <div class="chart-wrap"><canvas id="doge-risk"></canvas></div>
+        </div>
+
+        <div class="text-card">
+            <h2>📝 DOGE 详细分析</h2>
+            <h3>技术面（评分 2.5/10）</h3>
+            <p>DOGE 在 $0.069-0.070 窄幅震荡，<span class="highlight">低于所有主要 EMA</span>（50日 $0.073、100日 $0.078、200日 $0.101）。距52周高点 $0.484 已跌去 <span class="highlight">85.5%</span>。技术评级"强力卖出"。RSI 38.0 偏弱但未极端超卖。MACD 柱状图几乎为零（+0.0000745），买方衰竭伪装成盘整。随机指标 %K=19.66/%D=25.57 和 Williams %R -80.88 发出超卖买入信号，但布林带正在收窄，价格紧贴下轨（%B 0.22）——下跌趋势中布林收窄往往最终向下突破。</p>
+            <h3>基本面（评分 3/10）</h3>
+            <p>DOGE 核心缺陷不变：<span class="highlight">无供应上限</span>，年通胀率3.4%（约52亿新币/年），无销毁、无质押。ETF AUM 极小（$13.7M级别），现货净流入扩大116%但绝对值极低。开发活动几乎停滞。马斯克已退出政府"DOGE"部门（7月7日正式关闭），并公开反思"过于干涉政治"——意味着将减少公开提及 DOGE。<span class="highlight">最大单一催化剂（马斯克）正在退场</span>。</p>
+            <h3>新闻面（评分 3.5/10）</h3>
+            <ul>
+                <li>马斯克退出政府"DOGE"部门（7月7日关闭），减少提及频率</li>
+                <li>狗狗币基金会+House of Doge宣布进军日本市场（影响有限）</li>
+                <li>8月历史季节性偏弱（多次收跌，仅2021年涨34%）</li>
+                <li>马斯克赢得操纵DOGE诉讼（7月16日，但影响已消化）</li>
+                <li>开发团队潜在增发计划引发社区争议</li>
+            </ul>
+            <h3>情绪面（评分 2.5/10）</h3>
+            <p>散户多头73.9%、顶级交易员多头77.9%（<span class="highlight">多头拥挤，暗藏陷阱门</span>）。Taker买卖比仅0.86——主动卖出持续压制主动买入。OI 过去24h下降-1.3%，多头在悄然撤退。资金费率 0.005% 中性，无逼空条件。年内至今累计跌幅约40.5%，过去一年跌65.2%。KOL 对 DOGE 集体沉默。</p>
+            <h3>多空辩论裁决</h3>
+            <p><span class="bull-text">多头核心</span>：随机指标+Williams %R超卖买入信号、52周低点可能引发抄底、现货ETF净流入扩大116%、马斯克诉讼胜诉。</p>
+            <p><span class="bear-text">空头核心</span>：无供应上限+3.4%通胀（价值持续稀释）、技术评级"强力卖出"、马斯克退场=最大催化剂消失、8月季节性偏弱、多头拥挤（反转时暴跌）、距52周高点跌85.5%。</p>
+            <p><span class="highlight">裁决：SELL</span> — 7月给的 SELL 方向正确（T1目标 $0.070 精准命中！）。8月维持 SELL，核心逻辑更硬：马斯克退场+8月季节性偏弱+技术评级强力卖出+多头拥挤。但 <span class="highlight">不追空</span>——$0.070 已是52周低点附近，等反弹至 $0.072-0.074 再入场做空，目标 $0.0681（布林下轨）/ $0.0650。</p>
+            <h3>⚠️ Meme 币特有风险 & 熔断规则</h3>
+            <ul>
+                <li>马斯克推文可能瞬间引爆 Meme 挤压（GME 模式）——推文熔断</li>
+                <li>ETF 资金超预期流入可能形成催化剂——ETF事件熔断</li>
+                <li>多头拥挤77.9%，一旦反转可能踩踏式暴跌（双向风险）</li>
+                <li>14天时间止损（未达目标强制平仓）</li>
+                <li>不在周五开仓（周末流动性差，Meme币波动放大）</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- ===== Cross-coin Comparison ===== -->
+    <div class="chart-card">
+        <h2>🔄 五币种横向对比 <span class="sub">8月数据</span></h2>
+        <table class="data-table">
+            <tr><th>维度</th><th>BTC</th><th>ETH</th><th>SOL</th><th>LTC</th><th>DOGE</th></tr>
+            <tr><td>决策</td><td style="color:var(--warn)">🟡 HOLD</td><td style="color:var(--warn)">🟡 HOLD</td><td style="color:var(--warn)">🟡 HOLD</td><td style="color:var(--warn)">🟡 HOLD</td><td style="color:var(--bear)">🔴 SELL</td></tr>
+            <tr><td>当前价</td><td>$62,838</td><td>$1,867</td><td>$73.10</td><td>$44.18</td><td>$0.0701</td></tr>
+            <tr><td>RSI(14)</td><td>45.0</td><td>55.0</td><td>38.0</td><td>42.0</td><td>38.0</td></tr>
+            <tr><td>MACD</td><td style="color:var(--bear)">FOMC后死叉</td><td style="color:var(--bear)">柱状图转负</td><td style="color:var(--bear)">负值-0.09</td><td style="color:var(--bear)">负值-0.69</td><td style="color:var(--warn)">近平零</td></tr>
+            <tr><td>技术面</td><td>4.5</td><td>4.0</td><td>3.5</td><td>3.5</td><td>2.5</td></tr>
+            <tr><td>基本面</td><td>7.0</td><td>7.5</td><td>6.5</td><td>4.5</td><td>3.0</td></tr>
+            <tr><td>新闻面</td><td>4.0</td><td>5.0</td><td>6.0</td><td>3.5</td><td>3.5</td></tr>
+            <tr><td>情绪面</td><td>3.0</td><td>4.0</td><td>3.5</td><td>3.0</td><td>2.5</td></tr>
+            <tr><td>7月→8月</td><td>FOMC打回📉</td><td>微涨📈</td><td>继续跌📉</td><td>横盘➡️</td><td>继续跌📉</td></tr>
+        </table>
+    </div>
+
+    <!-- ===== 7月复盘对比 ===== -->
+    <div class="text-card">
+        <h2>📋 7月分析复盘 vs 8月现状</h2>
+        <table class="data-table">
+            <tr><th>币种</th><th>7月决策</th><th>7月入场价</th><th>7月目标</th><th>8月现价</th><th>评估</th></tr>
+            <tr><td>BTC</td><td style="color:var(--bull)">🟢 BUY</td><td>$62-65K</td><td>$68K/$73.8K</td><td>$62,838</td><td>⚠️ 入场区间正确但FOMC反转，$68K目标未达</td></tr>
+            <tr><td>ETH</td><td style="color:var(--warn)">🟡 HOLD</td><td>$1,733-1,800</td><td>$1,853/$1,973</td><td>$1,867</td><td style="color:var(--bull)">✅ T1目标$1,853命中！HOLD正确</td></tr>
+            <tr><td>SOL</td><td style="color:var(--warn)">🟡 HOLD</td><td>$76-78</td><td>$85/$88</td><td>$73.10</td><td>⚠️ 未达入场区间，偏空方向正确，$70止损险触发</td></tr>
+            <tr><td>LTC</td><td style="color:var(--bear)">🔴 SELL</td><td>$43.5-44.5</td><td>$40.5/$39</td><td>$44.18</td><td style="color:var(--bear)">❌ 目标未达，价格横盘。SELL方向不够精准</td></tr>
+            <tr><td>DOGE</td><td style="color:var(--bear)">🔴 SELL</td><td>$0.074-0.076</td><td>$0.070/$0.064</td><td>$0.0701</td><td style="color:var(--bull)">✅ T1目标$0.070精准命中！方向正确</td></tr>
+        </table>
+        <p style="margin-top:16px"><span class="highlight">8月核心教训：</span></p>
+        <ul>
+            <li><span class="bull-text">做对的</span>：ETH HOLD判断正确（T1命中）、DOGE SELL方向正确（T1命中）、SOL不追多正确（价格继续跌）</li>
+            <li><span class="bear-text">做错的</span>：BTC BUY方向曾对但 FOMC 不可预测——宏观事件前应减仓对冲；LTC SELL方向不够精准——横盘行情中做空容易被打损</li>
+            <li><span class="highlight">新规则</span>：FOMC/CPI 等重大宏观事件前 48 小时减仓 50% 或加对冲；横盘行情（ATR<5%）不做方向性交易，等边界突破</li>
+        </ul>
+    </div>
+
+    <div class="disclaimer">
+        ⚠️ 本报告基于公开市场数据整理生成，数据来源：CoinGecko / Bitget / CoinXSight / TrendXBit / Cryptonomist / OKX Orbit / Sigloid / CoinLore / CoinPrediction 等。<br>
+        仅供内部参考，不构成任何投资建议。加密货币交易风险极高，可能导致本金全部损失。<br>
+        投资前请务必咨询专业金融顾问并谨慎决策。
+    </div>
+    </div><!-- /container -->
+
+    <script>
+    function switchCoin(coin){
+        document.querySelectorAll('.coin-content').forEach(el=>el.classList.remove('active'));
+        document.querySelectorAll('.coin-tab').forEach(el=>el.classList.remove('active'));
+        document.getElementById('content-'+coin).classList.add('active');
+        document.getElementById('tab-'+coin).classList.add('active');
+    }
+
+    // ===== Chart Config =====
+    Chart.defaults.color = '#888ca4';
+    Chart.defaults.borderColor = 'rgba(30,36,68,0.5)';
+    const gridColor = 'rgba(255,255,255,0.04)';
+
+    function makeRadar(id, scores, color){
+        new Chart(document.getElementById(id),{
+            type:'radar',
+            data:{ labels:['技术面','基本面','新闻面','情绪面','风险面'],
+                datasets:[{ label:'评分', data:scores,
+                    backgroundColor:color+'33', borderColor:color, borderWidth:2,
+                    pointBackgroundColor:color, pointRadius:4 }]},
+            options:{ responsive:true, maintainAspectRatio:false,
+                scales:{ r:{ min:0, max:10,
+                    grid:{ color:gridColor }, angleLines:{ color:gridColor },
+                    pointLabels:{ color:'#888ca4', font:{size:12} },
+                    ticks:{ color:'#555', backdropColor:'transparent', stepSize:2 } } },
+                plugins:{ legend:{ display:false } } }
+        });
+    }
+
+    function makeBullBear(id, bullData, bearData){
+        new Chart(document.getElementById(id),{
+            type:'bar',
+            data:{ labels:bullData.map(d=>d.label),
+                datasets:[
+                    { label:'多头', data:bullData.map(d=>d.w), backgroundColor:'rgba(34,197,94,0.55)', borderColor:'rgba(34,197,94,0.8)', borderWidth:1 },
+                    { label:'空头', data:bearData.map(d=>d.w), backgroundColor:'rgba(239,68,68,0.55)', borderColor:'rgba(239,68,68,0.8)', borderWidth:1 }
+                ]},
+            options:{ responsive:true, maintainAspectRatio:false, indexAxis:'y',
+                scales:{ x:{ min:0, max:10, ticks:{color:'#555'}, grid:{color:gridColor} },
+                         y:{ ticks:{color:'#aaa'}, grid:{display:false} } },
+                plugins:{ legend:{ labels:{color:'#aaa'} } } }
+        });
+    }
+
+    function makeRisk(id, labels, data){
+        new Chart(document.getElementById(id),{
+            type:'bar',
+            data:{ labels:labels,
+                datasets:[{ label:'风险等级', data:data,
+                    backgroundColor:data.map(v=>v>=7?'rgba(239,68,68,0.55)':v>=5?'rgba(234,179,8,0.55)':'rgba(34,197,94,0.55)'),
+                    borderColor:data.map(v=>v>=7?'rgba(239,68,68,0.8)':v>=5?'rgba(234,179,8,0.8)':'rgba(34,197,94,0.8)'),
+                    borderWidth:1 }]},
+            options:{ responsive:true, maintainAspectRatio:false,
+                scales:{ x:{ ticks:{color:'#555'}, grid:{color:gridColor} },
+                         y:{ min:0, max:10, ticks:{color:'#555'}, grid:{color:gridColor} } },
+                plugins:{ legend:{display:false} } }
+        });
+    }
+
+    // BTC
+    makeRadar('btc-radar',[4.5,7.0,4.0,3.0,6.5],'#f7931a');
+    makeBullBear('btc-bullbear',
+        [{label:'减半周期未破(EMA200)',w:8},{label:'ETF持续净流入',w:7},{label:'极度恐惧逆向',w:6},{label:'8月季节性非崩盘',w:5}],
+        [{label:'FOMC暴力拒绝$65K',w:9},{label:'RSI跌破50+MACD死叉',w:8},{label:'鲸鱼分发31/100',w:7},{label:'EMA200被测试',w:7},{label:'衍生品空头堆积',w:6}]
+    );
+    makeRisk('btc-risk',['跌破EMA200 $59,840','跌破$60K心理关口','FOMC持续鹰派','鲸鱼持续分发','BTC主导率回落(山寨抢资金)'],[7.5,7,5.5,6,5]);
+
+    // ETH
+    makeRadar('eth-radar',[4.0,7.5,5.0,4.0,6.0],'#627eea');
+    makeBullBear('eth-bullbear',
+        [{label:'TVL $55-70B最强',w:9},{label:'双重通缩机制',w:8},{label:'ETF持续净流入',w:7},{label:'RSI 55有空间',w:5},{label:'Pectra/Fusaka完成',w:5}],
+        [{label:'低于所有EMA',w:8},{label:'MACD柱状图转负',w:7},{label:'$1,900失守(技术损害)',w:7},{label:'BTC主导率51-56%压制',w:6},{label:'SOL DEX超车',w:6}]
+    );
+    makeRisk('eth-risk',['跌破$1,822','BTC主导率走高','SOL竞争加剧','ETF转为流出','布林带收窄向下突破'],[6,5.5,6,5,6.5]);
+
+    // SOL
+    makeRadar('sol-radar',[3.5,6.5,6.0,3.5,6.5],'#14f195');
+    makeBullBear('sol-bullbear',
+        [{label:'Alpenglow升级(150ms最终性)',w:9},{label:'DEX份额41%领先',w:7},{label:'ETF累计流入超$10亿',w:6},{label:'随机指标超卖买入',w:6},{label:'开发者增长超ETH 45%',w:5}],
+        [{label:'低于所有EMA(空头排列)',w:8},{label:'收入-68%未改善',w:7},{label:'DeFi活动30天降25-50%',w:7},{label:'RSI 38仍有下跌空间',w:6},{label:'BTC主导率56%压制',w:5}]
+    );
+    makeRisk('sol-risk',['跌破$70','Alpenglow延期','收入持续恶化','BTC主导率压制','跌破$60.42(新低)'],[6.5,7,6.5,5.5,7.5]);
+
+    // LTC
+    makeRadar('ltc-radar',[3.5,4.5,3.5,3.0,6.0],'#bfbbbb');
+    makeBullBear('ltc-bullbear',
+        [{label:'KDJ J=-17极度超卖',w:6},{label:'55日区间$39-48',w:5},{label:'低波动=突破动能大',w:4},{label:'与BTC高相关(0.88)',w:3}],
+        [{label:'ETF零流入=零需求',w:8},{label:'MA50$44.66天花板',w:7},{label:'无独立催化',w:7},{label:'LitVM前景不明',w:6},{label:'低Beta(BTC涨LTC不涨)',w:6}]
+    );
+    makeRisk('ltc-risk',['跌破$41.50','跌破$39.25(区间下沿)','ETF持续零流入','LitVM失败','无催化持续阴跌'],[6,7,6,5.5,5.5]);
+
+    // DOGE
+    makeRadar('doge-radar',[2.5,3.0,3.5,2.5,7.5],'#c2a633');
+    makeBullBear('doge-bullbear',
+        [{label:'随机指标+Williams超卖',w:6},{label:'52周低点抄底',w:5},{label:'ETF净流入扩大116%',w:4},{label:'马斯克诉讼胜诉',w:3}],
+        [{label:'无供应上限+3.4%通胀',w:9},{label:'技术评级强力卖出',w:8},{label:'马斯克退场=催化剂消失',w:8},{label:'8月季节性偏弱',w:7},{label:'多头拥挤77.9%(陷阱门)',w:7}]
+    );
+    makeRisk('doge-risk',['马斯克推文引爆','Meme挤压(GME模式)','多头踩踏式暴跌','ETF超预期流入','BTC带动全线反弹'],[9.5,8,7.5,6.5,6.0]);
+    </script>
+
+    <!-- ===== Password Check ===== -->
+    <script>
+    function checkPwd(){
+        var p = document.getElementById('pwd-input').value;
+        var k = [49,52,49,54,49,57];
+        var ok = p.length===k.length && Array.from(p).every((c,i)=>c.charCodeAt(0)===k[i]);
+        if(ok){
+            document.getElementById('pwd-overlay').style.display='none';
+            document.querySelector('.container').style.display='block';
+        } else {
+            document.getElementById('pwd-error').style.display='block';
+            document.getElementById('pwd-input').value='';
+            setTimeout(function(){ document.getElementById('pwd-error').style.display='none'; },3000);
+        }
+    }
+    document.getElementById('pwd-input').addEventListener('keydown',function(e){
+        if(e.key==='Enter') checkPwd();
+    });
+    </script>
+</body>
+</html>
